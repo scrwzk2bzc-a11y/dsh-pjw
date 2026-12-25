@@ -1,7 +1,7 @@
 {
   "name": "dsh-pjw",
   "version": "0.1.0",
-  "description": "PJW workflow for DeepSeek Harness: Lead/PM/WH/JC agent presets plus skills for PJW delivery, official-manual-first review and paid red-blue verification.",
+  "description": "Project Delivery Automation (PJW) for DeepSeek Harness: Lead/PM/WH/JC agent presets plus skills for role-separated delivery, official-manual-first review and paid red-blue verification.",
   "type": "module",
   "license": "MIT",
   "author": "James",

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "PJW 工作流",
-    "description": "四个智能体预设（PJW Lead、PM、WH、JC）加 PJW 技能：多智能体交付、官方手册优先审查、付费红蓝对抗复核。新会话选 PJW Lead；Lead 可派生 PM，PM 可派生 WH 和 JC。不包含模型账号、API Key、免费模型探测或额度；这些在 DSH 中自行配置。属提示词级治理，不是安全沙箱。"
+    "title": "项目推进自动化插件",
+    "description": "项目推进自动化插件（PJW）提供四个智能体预设（PJW Lead、PM、WH、JC）和 PJW 技能，用于角色分离的任务交付、官方手册优先审查和付费红蓝对抗复核。新会话选 PJW Lead；Lead 可派生 PM，PM 可派生 WH 和 JC。不包含模型账号、API Key、免费模型探测或额度；这些在 DSH 中自行配置。属提示词级治理，不是安全沙箱。"
   }
 }
