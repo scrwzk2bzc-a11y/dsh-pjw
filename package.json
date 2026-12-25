@@ -1,0 +1,35 @@
+{
+  "name": "dsh-pjw",
+  "version": "0.1.0",
+  "description": "PJW workflow for DeepSeek Harness: Lead/PM/WH/JC agent presets plus skills for PJW delivery, official-manual-first review and paid red-blue verification.",
+  "type": "module",
+  "license": "MIT",
+  "author": "James",
+  "keywords": ["dsh", "dsh-plugin", "deepseek-harness", "pjw", "multi-agent", "workflow", "red-blue"],
+  "publishConfig": { "access": "public" },
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./icon": "./icon.svg",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "icon": "./icon.svg",
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" }
+  },
+  "engines": {
+    "dsh": "^0.3.0-rc.4",
+    "node": ">=20"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "skills",
+    "locale",
+    "docs",
+    "README.md",
+    "LICENSE",
+    "icon.svg"
+  ]
+}

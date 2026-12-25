@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "PJW workflow",
+    "description": "Four agent presets (PJW Lead, PM, WH, JC) plus the PJW skills for multi-agent delivery, official-manual-first review and paid red-blue verification. Select PJW Lead when starting a session; Lead can spawn PM, and PM can spawn WH and JC. Models, API keys, free-model probing and quotas are not included; configure them in DSH. This is prompt-level governance, not a security sandbox."
+  }
+}
