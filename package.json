@@ -58,10 +58,12 @@
     "test"
   ],
   "bin": {
-    "prw-preflight": "bin/prw-preflight.mjs"
+    "prw-preflight": "bin/prw-preflight.mjs",
+    "prw-progress": "bin/prw-progress.mjs"
   },
   "scripts": {
     "test": "node --test test/*.test.mjs",
-    "preflight": "node bin/prw-preflight.mjs"
+    "preflight": "node bin/prw-preflight.mjs",
+    "progress": "node bin/prw-progress.mjs"
   }
 }

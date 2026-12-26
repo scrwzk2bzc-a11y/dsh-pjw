@@ -69,6 +69,17 @@ node bin/prw-preflight.mjs task-split templates/task-split.example.json
 
 详见 `docs/PROJECT-001-PREFLIGHT.md`。未过这些确定性检查，不进实机。
 
+## 项目进度与日志
+
+每个任务目录可放 `status.json`（title / stage / percent / current / next / blocks / blockers / updated）和 append-only 的 `PROJECT-LOG.jsonl`（ts + actor + type + message + evidence/data；token/password 等敏感值自动脱敏）。CLI：
+
+```sh
+node bin/prw-progress.mjs show <task-dir>
+node bin/prw-progress.mjs log <task-dir> --actor Lead --type stage --message "stage done" --evidence "RESULT.md"
+node bin/prw-progress.mjs analyze <task-dir>
+node bin/prw-progress.mjs render <task-dir>   # 生成可读的 PROGRESS.html
+```
+
 ## 许可证
 
 MIT，见 [LICENSE](LICENSE)（版权署名保留历史归属 `James and PJW contributors`）。

@@ -33,5 +33,7 @@
 
 - **Task-Split seat now produces a nested task tree**: prefer parallel and as many independent processes/subagents as resource/budget allows; serial/pulse require a `modeReason`; each large parallel task may itself contain parallel/pulse/serial children. Leaves must stay within the verified free-model max scale; parallel siblings cannot overlap write scopes.
 
+- **Project progress & log module**: `lib/prw-progress.mjs` + `bin/prw-progress.mjs` — `status.json` progress view, append-only `PROJECT-LOG.jsonl` with secret redaction, summary/analyze, and a rendered `PROGRESS.html` dashboard.
+
 ## 0.1.0 — 2026-12-25
 - Initial public release (old PJW rules, 6 skills).

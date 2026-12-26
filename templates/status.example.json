@@ -1,0 +1,14 @@
+{
+  "title": "项目 001：PRW Preflight 校验器",
+  "stage": "prw",
+  "percent": 60,
+  "current": "补齐进度/日志模块与测试",
+  "next": "全量测试通过后进入 npm 发布",
+  "updated": "2026-12-26T20:30:00+08:00",
+  "blocks": [
+    {"id": "preflight-review", "state": "done", "percent": 100, "owner": "PM"},
+    {"id": "preflight-split", "state": "done", "percent": 100, "owner": "PM"},
+    {"id": "progress-log", "state": "running", "percent": 50, "owner": "PM"}
+  ],
+  "blockers": []
+}

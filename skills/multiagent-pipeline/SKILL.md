@@ -79,6 +79,7 @@ description: "PRW v0.8 自驱精简流程：固定先红蓝规划（不走 PRW�
 - 任务目录 `<workspace>/.dsh/tasks/<task-id>/`：短 `task.md`、`work/` 或 `runs/`、`RESULT.md`/`FINAL-REPORT.md`、`decision-log.md`（时间+决定+证据/理由）、`RUNBOOK.md`、`RESUME.md`。时间 +08:00；引用用路径/版本/哈希；子代理自报由 PM/Lead 复核。
 - 看门狗 5 分钟是查活点不是 deadline；running 且正常长生成不打断。
 - 写操作限制在任务目录和已授权外部目标；不改无关任务/凭据/共享配置，除非用户明确授权。
+- **项目进度与日志**：任务目录维护 `status.json`（title/stage/percent/current/next/blocks/blockers/updated）和 append-only `PROJECT-LOG.jsonl`（ts+actor+type+message+evidence/data；敏感值脱敏）。Lead/PM 在阶段/任务完成、Review 结果、模型切换、看门狗异常/决策时追加日志。查看：`prw-progress show|log|analyze|render`（`render` 生成 `PROGRESS.html`）。
 
 ### 搬家文档 `HANDOFF.md`（跨会话/上下文快满/暂停续接/换机必写）
 目标：**新会话不看聊天记录也能接着干。** 必含：
