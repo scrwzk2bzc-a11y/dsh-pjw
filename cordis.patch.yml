@@ -381,3 +381,8 @@
               excludedSkills: [official-plugins, personalized-pages]
           - id: tool-document
             name: '@deepseek-ai/dsh-tool-document'
+
+# PRW host-half: HTTP API for the live sidebar progress view.
+- insert:
+    - id: dsh-pjw
+      name: dsh-pjw

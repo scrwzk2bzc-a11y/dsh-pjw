@@ -1,13 +1,80 @@
 /**
- * DSH PRW bundle entry point.
- *
- * The actual value of this package is its bundle patch: four agent presets
- * (prw-lead, prw-pm, prw-wh, prw-review) and the bundled PRW skills. This no-op
- * Host plugin export keeps the package a normal DSH plugin; it registers no
- * tools, performs no I/O and needs no configuration.
+ * DSH PRW bundle host entry.
+ * - presets / skills are declared in cordis.patch.yml
+ * - this Host half serves the read/log API for the live right-sidebar progress view
  */
-export const name = 'dsh-pjw';
+import { listTaskProjects, readTaskProject, appendTaskLog } from "./lib/prw-progress-api.mjs";
 
-export function apply() {
-  // Intentionally empty: presets and skills are declared in cordis.patch.yml.
+export const name = "dsh-pjw";
+
+function sendJson(res, status, payload) {
+  res.writeHead(status, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" });
+  res.end(JSON.stringify(payload));
+}
+
+function sameOrigin(req) {
+  const origin = req.headers.origin;
+  const host = req.headers.host;
+  if (origin === undefined) return true;
+  if (host === undefined) return false;
+  try { return new URL(origin).host === host; } catch { return false; }
+}
+
+async function readJsonBody(req, maxBytes = 1 << 20) {
+  const chunks = []; let size = 0;
+  for await (const chunk of req) {
+    const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk);
+    size += buf.length;
+    if (size > maxBytes) throw new Error("request body too large");
+    chunks.push(buf);
+  }
+  if (!chunks.length) return {};
+  return JSON.parse(Buffer.concat(chunks).toString("utf8"));
+}
+
+export function apply(ctx) {
+  ctx.inject(["webServer"], (hostCtx) => {
+    const server = hostCtx.webServer;
+    const disposers = [];
+    const workspaceDir = () => {
+      const wd = hostCtx.get?.("workingDirectory");
+      return wd?.defaultDirectory ?? process.cwd();
+    };
+    const guard = (req, res) => {
+      if (!sameOrigin(req)) { sendJson(res, 403, { ok: false, error: "untrusted origin" }); return false; }
+      return true;
+    };
+    const route = (path, method, fn) => disposers.push(server.register({
+      kind: "exact",
+      path,
+      handler: async (req, res) => {
+        try {
+          if (req.method !== method) { res.writeHead(405, { allow: method }); res.end(); return; }
+          if (!guard(req, res)) return;
+          const body = method === "POST" ? await readJsonBody(req) : {};
+          const url = new URL(req.url ?? "/", "http://prw.local");
+          const result = await fn(body, url, req);
+          sendJson(res, 200, result);
+        } catch (err) {
+          sendJson(res, 400, { ok: false, error: err instanceof Error ? err.message : String(err) });
+        }
+      },
+    }));
+
+    route("/api/prw-progress/tasks", "GET", async () => ({
+      ok: true, tasks: listTaskProjects(workspaceDir()),
+    }));
+    route("/api/prw-progress/task", "GET", async (_body, url) => {
+      const id = url.searchParams.get("id") ?? "";
+      const p = readTaskProject(workspaceDir(), id);
+      return { ok: true, id: p.id, status: p.status, log: p.log.slice(-200) };
+    });
+    route("/api/prw-progress/log", "POST", async (body) => ({
+      ok: true, entry: appendTaskLog(workspaceDir(), String(body.id ?? ""), body),
+    }));
+
+    hostCtx.effect(() => () => {
+      for (const dispose of disposers) { try { dispose(); } catch { /* ignore */ } }
+    });
+  });
 }

@@ -35,5 +35,7 @@
 
 - **Project progress & log module**: `lib/prw-progress.mjs` + `bin/prw-progress.mjs` — `status.json` progress view, append-only `PROJECT-LOG.jsonl` with secret redaction, summary/analyze, and a rendered `PROGRESS.html` dashboard.
 
+- **Live right-sidebar progress view**: `client.js` registers a right-sidebar tab (opened by the session header 「PRW 进度」 button) with auto-refresh, progress/blocks/log list and a log-entry form. Host `index.js` exposes `/api/prw-progress/*` reading `.dsh/tasks`; `dsh.client` metadata and Host insertion row added.
+
 ## 0.1.0 — 2026-12-25
 - Initial public release (old PJW rules, 6 skills).

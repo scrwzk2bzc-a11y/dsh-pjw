@@ -69,6 +69,18 @@ node bin/prw-preflight.mjs task-split templates/task-split.example.json
 
 详见 `docs/PROJECT-001-PREFLIGHT.md`。未过这些确定性检查，不进实机。
 
+## 实时侧边栏视图
+
+重启/重新加载插件后，新建或打开一个会话，点击会话标题栏的 **「PRW 进度」** 按钮，右侧栏会出现进度标签页（每 5 秒自动刷新）：
+
+- 项目下拉框（扫描当前工作区 `.dsh/tasks/*/status.json`）；
+- 当前阶段、百分比进度条、当前步骤/下一步、阻塞项；
+- 任务块状态表；
+- 最近项目日志，可筛选查看；
+- “记一条项目日志”表单（角色、类型、内容、证据）。
+
+Host 侧提供 `/api/prw-progress/tasks`、`/api/prw-progress/task?id=...`、`/api/prw-progress/log`；Client 侧注册 `sidebar.right.pane.tab` 与 `conversation.session.header.actions`。数据只从本地工作区读取，写入日志经过敏感值脱敏。
+
 ## 项目进度与日志
 
 每个任务目录可放 `status.json`（title / stage / percent / current / next / blocks / blockers / updated）和 append-only 的 `PROJECT-LOG.jsonl`（ts + actor + type + message + evidence/data；token/password 等敏感值自动脱敏）。CLI：

@@ -30,12 +30,21 @@
     ".": "./index.js",
     "./icon": "./icon.svg",
     "./locale/*.json": "./locale/*.json",
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./client": "./client.js"
   },
   "icon": "./icon.svg",
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-sidebar-right"
+      ]
     }
   },
   "engines": {
@@ -55,7 +64,8 @@
     "lib",
     "bin",
     "templates",
-    "test"
+    "test",
+    "client.js"
   ],
   "bin": {
     "prw-preflight": "bin/prw-preflight.mjs",
