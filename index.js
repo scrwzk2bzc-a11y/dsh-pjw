@@ -1,8 +1,8 @@
 /**
- * DSH PJW bundle entry point.
+ * DSH PRW bundle entry point.
  *
  * The actual value of this package is its bundle patch: four agent presets
- * (pjw-lead, pjw-pm, pjw-wh, pjw-jc) and the bundled PJW skills. This no-op
+ * (prw-lead, prw-pm, prw-wh, prw-review) and the bundled PRW skills. This no-op
  * Host plugin export keeps the package a normal DSH plugin; it registers no
  * tools, performs no I/O and needs no configuration.
  */

@@ -1,14 +1,14 @@
 {
   "name": "dsh-pjw",
   "version": "0.2.0",
-  "description": "Project Delivery Automation (PJW) for DeepSeek Harness: self-driving, slim v0.7 PJW workflow with Lead/PM/WH/JC presets and bundled skills for delivery, manual-first review and paid red-blue verification.",
+  "description": "Project Delivery Automation (PRW) for DeepSeek Harness: self-driving, slim v0.7 PRW workflow with Lead/PM/WH/Review presets and bundled skills for delivery, manual-first review and paid red-blue verification.",
   "type": "module",
   "license": "MIT",
   "author": "James",
   "repository": { "type": "git", "url": "https://github.com/scrwzk2bzc-a11y/dsh-pjw.git" },
   "homepage": "https://github.com/scrwzk2bzc-a11y/dsh-pjw#readme",
   "bugs": { "url": "https://github.com/scrwzk2bzc-a11y/dsh-pjw/issues" },
-  "keywords": ["dsh", "dsh-plugin", "deepseek-harness", "pjw", "multi-agent", "workflow", "red-blue"],
+  "keywords": ["dsh", "dsh-plugin", "deepseek-harness", "prw", "multi-agent", "workflow", "red-blue"],
   "publishConfig": { "access": "public" },
   "main": "index.js",
   "exports": {

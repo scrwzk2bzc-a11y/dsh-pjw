@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Project Delivery Automation",
-    "description": "Project Delivery Automation (PJW) adds four agent presets (PJW Lead, PM, WH, JC) and the PJW skills for role-separated delivery, official-manual-first review and paid red-blue verification. Select PJW Lead when starting a session; Lead can spawn PM, and PM can spawn WH and JC. Models, API keys, free-model probing and quotas are not included; configure them in DSH. This is prompt-level governance, not a security sandbox."
+    "description": "Project Delivery Automation (PRW) adds four agent presets (PRW Lead, PM, WH, Review) and the PRW skills for role-separated delivery, official-manual-first review and paid red-blue verification. Select PRW Lead when starting a session; Lead can spawn PM, and PM can spawn WH and Review. Models, API keys, free-model probing and quotas are not included; configure them in DSH. This is prompt-level governance, not a security sandbox."
   }
 }
