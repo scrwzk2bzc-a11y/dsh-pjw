@@ -1,6 +1,8 @@
 # 项目推进自动化插件（dsh-pjw）
 
 > 内部代号：PJW；npm 包名：`dsh-pjw`（npm 包名不能用中文）
+>
+> **v0.2.0（2026-12-26）：** 内置 `multiagent-pipeline` v0.7「自驱精简版」——用户交任务即授权，Lead/PM/WH/JC 在范围内自动拆解、执行、审查、验收、续跑；普通问题不再停下来等用户，只有外部登录/2FA、付费、越权/不可逆等真硬停才找用户。
 
 **一句话价值**：在 DeepSeek Harness 里装上这一套预设与技能，新会话即可按 **Lead（监督） → PM（策划调度） → JC（独立审查） / WH（执行）** 的 PJW 流程做事，并支持官方手册优先、付费红蓝对抗复核。
 
@@ -62,7 +64,7 @@ dsh plugin --profile web add dsh-pjw
 
 ## 已知限制与验证状态
 
-- 当前版本 `0.1.0` 为纯预设 + 技能包，不含 UI 面板、工具或 Host 后台任务。
+- 当前版本 `0.2.0` 为纯预设 + 技能包，不含 UI 面板、工具或 Host 后台任务。
 - 在 DSH `0.3.0-rc.4` 上：manifest / YAML / 图标 / 打包文件清单静态校验通过；本地 `plugin_manager install_bundle` 已接受此包（`changed=true, enabled=true`），返回 `application=restart-required (package-moved)`——需要重启 DSH 才能由运行中的进程加载新 bundle；本机重启后/全新会话内的运行时效果尚未验证。
 - 详情页/图标未在浏览器中做视觉验收；元数据、安装与技能目录的验证以新进程的插件管理器/会话为准。不同 DSH 版本可能需要调整 `engines.dsh` 或插件名。
 
