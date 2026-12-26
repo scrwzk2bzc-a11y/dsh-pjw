@@ -7,14 +7,16 @@ window.__ModuleLoader__.load({
     const { useState, useEffect, useCallback } = React;
 
     const api = {
-      async getTasks() {
-        const r = await fetch('/api/prw-progress/tasks', { credentials: 'same-origin', cache: 'no-store' });
+      async getTasks(sessionId) {
+        const q = sessionId ? '?sessionId=' + encodeURIComponent(sessionId) : '';
+        const r = await fetch('/api/prw-progress/tasks' + q, { credentials: 'same-origin', cache: 'no-store' });
         const j = await r.json().catch(() => ({}));
         if (!r.ok || j.ok === false) throw new Error(j.error || `HTTP ${r.status}`);
         return j.tasks || [];
       },
-      async getTask(id) {
-        const r = await fetch('/api/prw-progress/task?id=' + encodeURIComponent(id), { credentials: 'same-origin', cache: 'no-store' });
+      async getTask(id, sessionId) {
+        const q = '?id=' + encodeURIComponent(id) + (sessionId ? '&sessionId=' + encodeURIComponent(sessionId) : '');
+        const r = await fetch('/api/prw-progress/task' + q, { credentials: 'same-origin', cache: 'no-store' });
         const j = await r.json().catch(() => ({}));
         if (!r.ok || j.ok === false) throw new Error(j.error || `HTTP ${r.status}`);
         return j;
@@ -45,7 +47,8 @@ window.__ModuleLoader__.load({
     };
     const smallBtn = { font: 'inherit', fontSize: '12px', color: COL.text, background: COL.layer2, border: '1px solid ' + COL.border, borderRadius: '6px', padding: '3px 8px', cursor: 'pointer' };
 
-    function ProgressPanel() {
+    function ProgressPanel(props) {
+      const sid = props && props.sessionId ? props.sessionId : '';
       const [tasks, setTasks] = useState([]);
       const [selected, setSelected] = useState('');
       const [data, setData] = useState(null);
@@ -56,22 +59,22 @@ window.__ModuleLoader__.load({
 
       const loadTasks = useCallback(async () => {
         try {
-          const ts = await api.getTasks();
+          const ts = await api.getTasks(sid);
           setTasks(ts);
           setError('');
           setSelected(prev => (prev && ts.some(t => t.id === prev)) ? prev : (ts[0]?.id || ''));
         } catch (e) { setError(String(e.message || e)); }
         finally { setLoading(false); }
-      }, []);
+      }, [sid]);
 
       const loadSelected = useCallback(async (id) => {
         if (!id) { setData(null); return; }
         try {
-          const d = await api.getTask(id);
+          const d = await api.getTask(id, sid);
           setData(prev => (prev && prev.id === d.id && JSON.stringify(prev) === JSON.stringify(d)) ? prev : d);
           setError('');
         } catch (e) { setError(String(e.message || e)); }
-      }, []);
+      }, [sid]);
 
       useEffect(() => { loadTasks(); const t = setInterval(loadTasks, 5000); return () => clearInterval(t); }, [loadTasks]);
       useEffect(() => { loadSelected(selected); if (!selected) return; const t = setInterval(() => loadSelected(selected), 5000); return () => clearInterval(t); }, [selected, loadSelected]);
@@ -81,7 +84,7 @@ window.__ModuleLoader__.load({
         if (!selected || !form.message.trim()) return;
         setSaving(true); setError('');
         try {
-          await api.appendLog({ id: selected, actor: form.actor, type: form.type, message: form.message, evidence: form.evidence });
+          await api.appendLog({ id: selected, sessionId: sid, actor: form.actor, type: form.type, message: form.message, evidence: form.evidence });
           setForm(f => ({ ...f, message: '', evidence: '' }));
           await loadSelected(selected);
         } catch (e) { setError(String(e.message || e)); }

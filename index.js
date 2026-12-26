@@ -36,8 +36,12 @@ export function apply(ctx) {
   ctx.inject(["webServer"], (hostCtx) => {
     const server = hostCtx.webServer;
     const disposers = [];
-    const workspaceDir = () => {
+    const workspaceDirFor = (sessionId) => {
       const wd = hostCtx.get?.("workingDirectory");
+      if (sessionId) {
+        const session = hostCtx.get?.("sessions")?.get?.(sessionId);
+        if (session && wd?.get) return wd.get(session);
+      }
       return wd?.defaultDirectory ?? process.cwd();
     };
     const guard = (req, res) => {
@@ -61,16 +65,19 @@ export function apply(ctx) {
       },
     }));
 
-    route("/api/prw-progress/tasks", "GET", async () => ({
-      ok: true, tasks: listTaskProjects(workspaceDir()),
-    }));
+    route("/api/prw-progress/tasks", "GET", async (_body, url) => {
+      const sessionId = url.searchParams.get("sessionId") ?? "";
+      const workspace = workspaceDirFor(sessionId);
+      return { ok: true, workspace, tasks: listTaskProjects(workspace) };
+    });
     route("/api/prw-progress/task", "GET", async (_body, url) => {
       const id = url.searchParams.get("id") ?? "";
-      const p = readTaskProject(workspaceDir(), id);
+      const workspace = workspaceDirFor(url.searchParams.get("sessionId") ?? "");
+      const p = readTaskProject(workspace, id);
       return { ok: true, id: p.id, status: p.status, log: p.log.slice(-200) };
     });
     route("/api/prw-progress/log", "POST", async (body) => ({
-      ok: true, entry: appendTaskLog(workspaceDir(), String(body.id ?? ""), body),
+      ok: true, entry: appendTaskLog(workspaceDirFor(String(body.sessionId ?? "")), String(body.id ?? ""), body),
     }));
 
     hostCtx.effect(() => () => {
