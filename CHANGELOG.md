@@ -37,5 +37,8 @@
 
 - **Live right-sidebar progress view**: `client.js` registers a right-sidebar tab (opened by the session header 「PRW 进度」 button) with auto-refresh, progress/blocks/log list and a log-entry form. Host `index.js` exposes `/api/prw-progress/*` reading `.dsh/tasks`; `dsh.client` metadata and Host insertion row added.
 
+- **Free-PRW switch** in the sidebar progress view and `status.json.freePrw`: true only when all actually executing models are free; must be false when any paid/mixed model is in use (e.g. `PAID-OVERRIDE.md`). Watchdog keeps checking the free list while off; after verified switch back to free models, lead turns it on.
+- **PRW progress sidebar fix**: Host resolves the session's actual working directory from `sessions` + `workingDirectory`, so the right-sidebar view lists that session's `.dsh/tasks` projects; read and display were verified live in the running DSH window.
+
 ## 0.1.0 — 2026-12-25
 - Initial public release (old PJW rules, 6 skills).

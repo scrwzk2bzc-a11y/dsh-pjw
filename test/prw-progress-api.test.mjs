@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { listTaskProjects, readTaskProject, appendTaskLog, safeTaskId } from "../lib/prw-progress-api.mjs";
+import { listTaskProjects, readTaskProject, appendTaskLog, safeTaskId, setFreePrw } from "../lib/prw-progress-api.mjs";
 
 function setup() {
   const ws = fs.mkdtempSync(path.join(os.tmpdir(), "prw-api-"));
@@ -41,4 +41,15 @@ test("unsafe task ids are rejected", () => {
   assert.equal(safeTaskId("../secret"), false);
   assert.equal(safeTaskId("a/b"), false);
   assert.throws(() => readTaskProject(setup(), "../secret"), /invalid task id/);
+});
+
+test("freePrw switch persists boolean and updates timestamp", () => {
+  const ws = setup();
+  const off = setFreePrw(ws, "demo-1", false);
+  assert.equal(off.freePrw, false);
+  assert.match(off.updated, /\+08:00$/);
+  assert.equal(readTaskProject(ws, "demo-1").status.freePrw, false);
+  const on = setFreePrw(ws, "demo-1", true);
+  assert.equal(on.freePrw, true);
+  assert.throws(() => setFreePrw(ws, "demo-1", "true"), /enabled must be boolean/);
 });

@@ -3,7 +3,7 @@
  * - presets / skills are declared in cordis.patch.yml
  * - this Host half serves the read/log API for the live right-sidebar progress view
  */
-import { listTaskProjects, readTaskProject, appendTaskLog } from "./lib/prw-progress-api.mjs";
+import { listTaskProjects, readTaskProject, appendTaskLog, setFreePrw } from "./lib/prw-progress-api.mjs";
 
 export const name = "dsh-pjw";
 
@@ -79,6 +79,11 @@ export function apply(ctx) {
     route("/api/prw-progress/log", "POST", async (body) => ({
       ok: true, entry: appendTaskLog(workspaceDirFor(String(body.sessionId ?? "")), String(body.id ?? ""), body),
     }));
+    route("/api/prw-progress/free-prw", "POST", async (body) => {
+      if (typeof body.enabled !== "boolean") throw new Error("enabled must be boolean");
+      const status = setFreePrw(workspaceDirFor(String(body.sessionId ?? "")), String(body.id ?? ""), body.enabled);
+      return { ok: true, freePrw: status.freePrw, status };
+    });
 
     hostCtx.effect(() => () => {
       for (const dispose of disposers) { try { dispose(); } catch { /* ignore */ } }

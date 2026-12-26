@@ -31,6 +31,16 @@ window.__ModuleLoader__.load({
         if (!r.ok || j.ok === false) throw new Error(j.error || `HTTP ${r.status}`);
         return j;
       },
+      async setFreePrw(id, sessionId, enabled) {
+        const r = await fetch('/api/prw-progress/free-prw', {
+          method: 'POST', credentials: 'same-origin',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ id, sessionId, enabled }),
+        });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || j.ok === false) throw new Error(j.error || `HTTP ${r.status}`);
+        return j;
+      },
     };
 
     const COL = {
@@ -91,6 +101,14 @@ window.__ModuleLoader__.load({
         finally { setSaving(false); }
       }
 
+      async function toggleFreePrw(enabled) {
+        if (!selected) return;
+        setSaving(true); setError('');
+        try { await api.setFreePrw(selected, sid, enabled); await loadSelected(selected); }
+        catch (e) { setError(String(e.message || e)); }
+        finally { setSaving(false); }
+      }
+
       const s = data?.status;
       const pct = s ? Math.max(0, Math.min(100, Number(s.percent) || 0)) : 0;
       const logs = data?.log ? [...data.log].reverse() : [];
@@ -114,6 +132,14 @@ window.__ModuleLoader__.load({
         ),
         !tasks.length && !loading ? h('div', { style: { ...boxStyle, color: COL.muted } }, '让 Lead 在任务目录建立 status.json（参考 templates/status.example.json），这里会自动出现。') : null,
         s ? h('div', null,
+          h('div', { style: { display: 'flex', alignItems: 'center', gap: '7px', flexWrap: 'wrap', margin: '4px 0 6px', fontSize: '12px' } },
+            h('label', { style: { display: 'flex', alignItems: 'center', gap: '5px', cursor: 'pointer' } },
+              h('input', { type: 'checkbox', role: 'switch', checked: s.freePrw === true, disabled: saving, onChange: e => toggleFreePrw(e.target.checked), 'aria-label': '免费 PRW 开关' }),
+              h('span', { style: { fontWeight: 600 } }, '免费 PRW')
+            ),
+            h('span', { style: { color: s.freePrw === true ? COL.success : COL.warn } },
+              s.freePrw === true ? '开启：当前实际执行模型全部为免费' : '关闭：当前实际运行含付费/混合模型')
+          ),
           h('div', { style: boxStyle },
             h('div', { style: { fontWeight: 700, fontSize: '14px', wordBreak: 'break-word' } }, s.title || selected),
             h('div', { style: { display: 'flex', justifyContent: 'space-between', color: COL.muted, fontSize: '12px', margin: '3px 0' } }, h('span', null, '阶段：' + (s.stage || '—')), h('span', null, pct + '%')),

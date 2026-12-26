@@ -74,12 +74,13 @@ node bin/prw-preflight.mjs task-split templates/task-split.example.json
 重启/重新加载插件后，新建或打开一个会话，点击会话标题栏的 **「PRW 进度」** 按钮，右侧栏会出现进度标签页（每 5 秒自动刷新）：
 
 - 项目下拉框（扫描当前工作区 `.dsh/tasks/*/status.json`）；
+- **免费 PRW 开关**：只有本次实际执行的模型全部免费时才是开启；一旦实际运行含付费/混合模型必须关闭，切回已验证可用的全免费模型后再打开；
 - 当前阶段、百分比进度条、当前步骤/下一步、阻塞项；
 - 任务块状态表；
 - 最近项目日志，可筛选查看；
 - “记一条项目日志”表单（角色、类型、内容、证据）。
 
-Host 侧提供 `/api/prw-progress/tasks`、`/api/prw-progress/task?id=...`、`/api/prw-progress/log`；Client 侧注册 `sidebar.right.pane.tab` 与 `conversation.session.header.actions`。数据只从本地工作区读取，写入日志经过敏感值脱敏。
+Host 侧提供 `/api/prw-progress/tasks`、`/api/prw-progress/task?id=...`、`/api/prw-progress/log`、`/api/prw-progress/free-prw`；Client 侧注册 `sidebar.right.pane.tab` 与 `conversation.session.header.actions`。状态保存到任务目录的 `status.json`，日志写入前经过敏感值脱敏。
 
 ## 项目进度与日志
 
