@@ -17,5 +17,7 @@
 
 - **Dual-line architecture**: business line (Lead → PM → WH) advances delivery; independent monitoring line (Review + 5-minute watchdog) monitors drift, reviews plan/code, and watches status (read-only, cannot be bypassed).
 
+- **Three-layer architecture**: Lead at top (goals, top planning, whole-process drift prevention and monitoring); execution layer PM (task breakdown, drift prevention, plan & code), Review (plan & code review), WH (execute and feed back after approval); 300-second watchdog monitoring only checks idle/stall/drift, reports directly to Lead only on anomalies, otherwise silent.
+
 ## 0.1.0 — 2026-12-25
 - Initial public release (old PJW rules, 6 skills).
