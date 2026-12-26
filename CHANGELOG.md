@@ -9,7 +9,7 @@
 - Updated README, locale, package description, preset prompts and metadata.
 - Package/repo identifiers remain `dsh-pjw` for the published listing; 0.2.0 not yet on npm (login expired).
 
-- Every roundtable seat now must pass an **evidence threshold** (reliable evidence or a testable reasonable doubt; bare opinions do not count and do not force edits) and the **minimal-action principle** (necessity, smallest sufficient change, proportional cost, no scope creep).
+- Every roundtable seat must pass an **evidence threshold** (reliable evidence or a testable reasonable doubt) and a **role-scoped minimal-action principle**: within its own role, keep reducing until further reduction would lose that seat's minimum requirement (Safety = minimum safety guarantee; Delivery = minimum on-disk artifact covering the goal; other seats likewise).
 
 ## 0.1.0 — 2026-12-25
 - Initial public release (old PJW rules, 6 skills).
