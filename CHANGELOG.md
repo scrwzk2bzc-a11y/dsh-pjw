@@ -13,5 +13,7 @@
 
 - Red-blue planning is limited to **direction and feasibility**; security/permissions, engineering design, delivery format/acceptance execution, scheduling and role dispatch belong to the PRW execution stage.
 
+- Review now has two gates derived from PLAN-FROZEN: **implementation-plan conformance gate** before coding and **artifact gate** after; it still does not reopen direction/feasibility.
+
 ## 0.1.0 — 2026-12-25
 - Initial public release (old PJW rules, 6 skills).
