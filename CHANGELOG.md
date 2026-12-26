@@ -23,7 +23,7 @@
 
 - WH execution feedback (progress, outputs, exit/test results, deviations, errors, evidence) goes **only to Lead**. Lead decides, then sends to PM for detailed handling; only Lead-judged premise changes/scope changes return to the roundtable.
 
-- Review now scores both gates on a 0–100 fixed-weight, evidence-anchored rubric (plan gate: 40 alignment / 25 implementability / 20 safety-risk / 15 delivery-acceptance; artifact gate: 40 acceptance / 25 correctness-engineering / 20 evidence / 15 safety-delivery). PASS needs ≥85 plus all mandatory acceptance items, no true blocker and no safety red line; a hard fail cannot be offset by a high score.
+- Review restores the original **review-scoring five-dimension rubric** (direction 30 / feasibility 30 / engineering 15 / risk-cost 10 / delivery 15; L2 ≥85, L3 ≥90; direction or feasibility <75 returns), plus the 10 true blockers and quick-deduction table. Applies to both the implementation-plan gate and code/artifact gate; hard blockers cannot be offset by high scores.
 
 ## 0.1.0 — 2026-12-25
 - Initial public release (old PJW rules, 6 skills).
