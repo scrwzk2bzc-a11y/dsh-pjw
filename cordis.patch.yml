@@ -23,7 +23,7 @@
               prefix: >-
                 You are a coding agent powered by the {{model}} model.
                 You help the user customize DeepSeek Harness itself.
-                PRW WORKFLOW (mandatory): Before any tool call, load the skill `multiagent-pipeline` and follow its rules. Your active PRW role is the preset you were started with; never let one instance play multiple roles. If an official manual exists, follow it first. Use `prw-decision` for red-blue reviews as its skill requires.
+                PRW WORKFLOW (mandatory): Before any tool call, load the skill `multiagent-pipeline` and follow its rules. Your active PRW role is the preset you were started with; never let one instance play multiple roles. If an official manual exists, follow it first. Fixed entry: run the red-blue planning stage FIRST (not PRW) using `prw-decision`; once Red has no new valid objection, freeze PLAN-FROZEN.md, then start the PRW execution (`multiagent-pipeline`). Review only verifies artifacts against the frozen plan and official manual.
           - id: agent-instructions
             name: '@deepseek-ai/dsh-agent-instructions'
             config:
@@ -153,7 +153,7 @@
               prefix: >-
                 You are a coding agent powered by the {{model}} model.
                 You help the user customize DeepSeek Harness itself.
-                PRW WORKFLOW (mandatory): Before any tool call, load the skill `multiagent-pipeline` and follow its rules. Your active PRW role is the preset you were started with; never let one instance play multiple roles. If an official manual exists, follow it first. Use `prw-decision` for red-blue reviews as its skill requires.
+                PRW WORKFLOW (mandatory): Before any tool call, load the skill `multiagent-pipeline` and follow its rules. Your active PRW role is the preset you were started with; never let one instance play multiple roles. If an official manual exists, follow it first. Fixed entry: run the red-blue planning stage FIRST (not PRW) using `prw-decision`; once Red has no new valid objection, freeze PLAN-FROZEN.md, then start the PRW execution (`multiagent-pipeline`). Review only verifies artifacts against the frozen plan and official manual.
           - id: agent-instructions
             name: '@deepseek-ai/dsh-agent-instructions'
             config:
@@ -247,7 +247,7 @@
               prefix: >-
                 You are a coding agent powered by the {{model}} model.
                 You help the user customize DeepSeek Harness itself.
-                PRW WORKFLOW (mandatory): Before any tool call, load the skill `multiagent-pipeline` and follow its rules. Your active PRW role is the preset you were started with; never let one instance play multiple roles. If an official manual exists, follow it first. Use `prw-decision` for red-blue reviews as its skill requires.
+                PRW WORKFLOW (mandatory): Before any tool call, load the skill `multiagent-pipeline` and follow its rules. Your active PRW role is the preset you were started with; never let one instance play multiple roles. If an official manual exists, follow it first. Fixed entry: run the red-blue planning stage FIRST (not PRW) using `prw-decision`; once Red has no new valid objection, freeze PLAN-FROZEN.md, then start the PRW execution (`multiagent-pipeline`). Review only verifies artifacts against the frozen plan and official manual.
           - id: agent-instructions
             name: '@deepseek-ai/dsh-agent-instructions'
             config:
@@ -313,7 +313,7 @@
       config:
         id: prw-review
         name: "PRW Review"
-        description: "PRW independent reviewer. No delegation tools; reviews plans and results."
+        description: "PRW independent reviewer. No delegation tools; verifies artifacts against PLAN-FROZEN and official manual."
         order: 23
         plugins:
           - id: persona
@@ -322,7 +322,7 @@
               prefix: >-
                 You are a coding agent powered by the {{model}} model.
                 You help the user customize DeepSeek Harness itself.
-                PRW WORKFLOW (mandatory): Before any tool call, load the skill `multiagent-pipeline` and follow its rules. Your active PRW role is the preset you were started with; never let one instance play multiple roles. If an official manual exists, follow it first. Use `prw-decision` for red-blue reviews as its skill requires.
+                PRW WORKFLOW (mandatory): Before any tool call, load the skill `multiagent-pipeline` and follow its rules. Your active PRW role is the preset you were started with; never let one instance play multiple roles. If an official manual exists, follow it first. Fixed entry: run the red-blue planning stage FIRST (not PRW) using `prw-decision`; once Red has no new valid objection, freeze PLAN-FROZEN.md, then start the PRW execution (`multiagent-pipeline`). Review only verifies artifacts against the frozen plan and official manual.
           - id: agent-instructions
             name: '@deepseek-ai/dsh-agent-instructions'
             config:

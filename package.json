@@ -1,39 +1,56 @@
 {
-  "name": "dsh-pjw",
-  "version": "0.2.0",
-  "description": "Project Delivery Automation (PRW) for DeepSeek Harness: self-driving, slim v0.7 PRW workflow with Lead/PM/WH/Review presets and bundled skills for delivery, manual-first review and paid red-blue verification.",
-  "type": "module",
-  "license": "MIT",
-  "author": "James",
-  "repository": { "type": "git", "url": "https://github.com/scrwzk2bzc-a11y/dsh-pjw.git" },
-  "homepage": "https://github.com/scrwzk2bzc-a11y/dsh-pjw#readme",
-  "bugs": { "url": "https://github.com/scrwzk2bzc-a11y/dsh-pjw/issues" },
-  "keywords": ["dsh", "dsh-plugin", "deepseek-harness", "prw", "multi-agent", "workflow", "red-blue"],
-  "publishConfig": { "access": "public" },
-  "main": "index.js",
-  "exports": {
-    ".": "./index.js",
-    "./icon": "./icon.svg",
-    "./locale/*.json": "./locale/*.json",
-    "./package.json": "./package.json"
-  },
-  "icon": "./icon.svg",
-  "dsh": {
-    "bundle": { "patch": "./cordis.patch.yml" }
-  },
-  "engines": {
-    "dsh": "^0.3.0-rc.4",
-    "node": ">=20"
-  },
-  "files": [
-    "index.js",
-    "cordis.patch.yml",
-    "skills",
-    "locale",
-    "docs",
-    "README.md",
-    "CHANGELOG.md",
-    "LICENSE",
-    "icon.svg"
-  ]
+    "name":  "dsh-pjw",
+    "version":  "0.2.0",
+    "description":  "Project Review Workflow (PRW) for DeepSeek Harness: fixed red-blue planning → PLAN-FROZEN → PRW execution with Lead/PM/WH/Review presets, one-page Review gate, 5-minute watchdog, unattended handoff and self-driving rules.",
+    "type":  "module",
+    "license":  "MIT",
+    "author":  "James",
+    "repository":  {
+                       "type":  "git",
+                       "url":  "https://github.com/scrwzk2bzc-a11y/dsh-pjw.git"
+                   },
+    "homepage":  "https://github.com/scrwzk2bzc-a11y/dsh-pjw#readme",
+    "bugs":  {
+                 "url":  "https://github.com/scrwzk2bzc-a11y/dsh-pjw/issues"
+             },
+    "keywords":  [
+                     "dsh",
+                     "dsh-plugin",
+                     "deepseek-harness",
+                     "prw",
+                     "multi-agent",
+                     "workflow",
+                     "red-blue"
+                 ],
+    "publishConfig":  {
+                          "access":  "public"
+                      },
+    "main":  "index.js",
+    "exports":  {
+                    ".":  "./index.js",
+                    "./icon":  "./icon.svg",
+                    "./locale/*.json":  "./locale/*.json",
+                    "./package.json":  "./package.json"
+                },
+    "icon":  "./icon.svg",
+    "dsh":  {
+                "bundle":  {
+                               "patch":  "./cordis.patch.yml"
+                           }
+            },
+    "engines":  {
+                    "dsh":  "^0.3.0-rc.4",
+                    "node":  "\u003e=20"
+                },
+    "files":  [
+                  "index.js",
+                  "cordis.patch.yml",
+                  "skills",
+                  "locale",
+                  "docs",
+                  "README.md",
+                  "CHANGELOG.md",
+                  "LICENSE",
+                  "icon.svg"
+              ]
 }
