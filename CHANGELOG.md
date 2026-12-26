@@ -27,5 +27,7 @@
 
 - **Free-model detection & selection**: between roundtable freeze and PRW start (and before each free-model dispatch), scan current free models; only currently-free models verified for the role/task may be selected. Maintain a model capability ledger keyed by the original Review five dimensions (direction30/feasibility30/engineering15/risk-cost10/delivery15) for the next selection; new candidates need a smoke test first. The 300-second watchdog also checks free-model-list changes and reports anomalies to Lead for next-selection preparation.
 
+- **Paid-model intervention point**: when no eligible free model exists, a free model fails/gets removed/becomes paid/lacks capability/stalls, or repeated quality-gate failures occur, and only within the user-authorized paid tier/budget, Lead opens `PAID-OVERRIDE.md` and switches paid. The 300s watchdog keeps checking the free list; when a currently-free, role-verified model returns it reports to Lead, who smoke-tests, writes HANDOFF/RESUME, and switches back at a safe point. Paid exits after handoff; if the task is done, it closes normally.
+
 ## 0.1.0 — 2026-12-25
 - Initial public release (old PJW rules, 6 skills).
