@@ -1,4 +1,6 @@
 {
-    "title":  "项目推进自动化插件",
-    "description":  "项目推进自动化插件（PRW，原 PJW）提供四个智能体预设（PRW Lead、PM、WH、Review）与三个技能：红蓝规划先行（不走 PRW，红方无新异议即冻结 PLAN-FROZEN），之后 PRW 执行与 Review 产物门；自驱、5 分钟看门狗、无人值守续跑、搬家文档（凭据只写位置）。不含模型/API Key/额度；属提示词级治理，不是安全沙箱。"
+  "meta": {
+    "title": "项目推进自动化插件",
+    "description": "项目推进自动化插件（PRW，原 PJW）提供四个智能体预设（PRW Lead、PM、WH、Review）与三个技能：圆桌/红蓝规划先行（不套 PRW，红方无新成立异议即冻结 PLAN-FROZEN）；PRW 执行：Lead 顶层，PM 任务拆解、方案&代码，Review 方案&代码审查，WH 通过后执行并反馈给 Lead；300 秒看门狗只报异常；自驱、无人值守续跑、搬家文档（凭据只写位置）。不含模型/API Key/额度；属提示词级治理，不是安全沙箱。"
+  }
 }
