@@ -4,7 +4,7 @@
 
 ## 范围（初始）
 - `lib/prw-review.mjs`：原 review-scoring 五维权重/扣分/放行线的确定性实现。
-- `lib/prw-task-split.mjs`：任务划分席输出的确定性检查——模式（parallel/pulse/serial）、依赖、写冲突、**块规模不得超过免费模型已验证最大规模**。
+- `lib/prw-task-split.mjs`：任务划分席输出的确定性检查——支持嵌套任务树；优先并行；非并行必须给 `modeReason`；检查依赖、并行写冲突、**叶节点规模不得超过免费模型已验证最大规模**。
 - `bin/prw-preflight.mjs`：`review` / `task-split` / `project` 三命令校验，退出码 0/1/2。
 - `test/`：上述规则的单元测试；全部通过才可进入实机。
 - `templates/`：review 与 task-split 的填写样例。

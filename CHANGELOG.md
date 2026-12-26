@@ -31,5 +31,7 @@
 
 - **Project 001 — preflight validator**: added deterministic `lib/prw-review.mjs` (original five-dim scoring), `lib/prw-task-split.mjs` (task-split seat: parallel/pulse/serial, write conflicts, free-model max-scale cap), `bin/prw-preflight.mjs` CLI, tests and templates. Also added the roundtable **Task-Split seat**.
 
+- **Task-Split seat now produces a nested task tree**: prefer parallel and as many independent processes/subagents as resource/budget allows; serial/pulse require a `modeReason`; each large parallel task may itself contain parallel/pulse/serial children. Leaves must stay within the verified free-model max scale; parallel siblings cannot overlap write scopes.
+
 ## 0.1.0 — 2026-12-25
 - Initial public release (old PJW rules, 6 skills).

@@ -1,30 +1,51 @@
 {
   "seat": "task-split",
+  "preferParallel": true,
+  "maxParallel": 3,
   "freeModelMaxScale": 120,
   "freeModelScaleEvidence": "MODEL-SELECTION.md#20261226-1 + verified free-model trial reference (replace with real path/hash)",
   "scaleUnit": "weighted-lines",
   "blocks": [
     {
-      "id": "A",
-      "objective": "first independently verifiable deliverable",
-      "input": ["PLAN-FROZEN.md"],
-      "output": "artifact A + evidence",
-      "verify": "deterministic check for A",
-      "mode": "serial",
+      "id": "BIG",
+      "objective": "multiple large tasks run in parallel; each contains inner serial/pulse steps",
+      "mode": "parallel",
       "dependsOn": [],
-      "writeScope": ["work/A"],
-      "estimatedScale": 80
-    },
-    {
-      "id": "B",
-      "objective": "second independently verifiable deliverable",
-      "input": ["artifact A"],
-      "output": "artifact B + evidence",
-      "verify": "deterministic check for B",
-      "mode": "serial",
-      "dependsOn": ["A"],
-      "writeScope": ["work/B"],
-      "estimatedScale": 60
+      "children": [
+        {
+          "id": "A1",
+          "objective": "first inner task (serial after A2)",
+          "mode": "serial",
+          "modeReason": "needs A2 result as input",
+          "dependsOn": ["A2"],
+          "output": "artifact A1 + evidence",
+          "verify": "deterministic check for A1",
+          "writeScope": ["work/A1"],
+          "estimatedScale": 50
+        },
+        {
+          "id": "A2",
+          "objective": "second inner task",
+          "mode": "serial",
+          "modeReason": "initial dependency, no parallel safe",
+          "dependsOn": [],
+          "output": "artifact A2 + evidence",
+          "verify": "deterministic check for A2",
+          "writeScope": ["work/A2"],
+          "estimatedScale": 50
+        },
+        {
+          "id": "B1",
+          "objective": "pulse: bounded lookahead for next block while current runs",
+          "mode": "pulse",
+          "modeReason": "next block can scout without waiting for acceptance",
+          "dependsOn": ["A2"],
+          "output": "bounded scout report",
+          "verify": "check scout findings",
+          "writeScope": ["work/B1"],
+          "estimatedScale": 40
+        }
+      ]
     }
   ]
 }
