@@ -1,56 +1,67 @@
 {
-    "name":  "dsh-pjw",
-    "version":  "0.2.0",
-    "description":  "Project Review Workflow (PRW) for DeepSeek Harness: roundtable/red-blue planning → PLAN-FROZEN → three-layer PRW execution (Lead top; PM plan \u0026 code; Review plan \u0026 code review; WH execute \u0026 feed back to Lead; 300s anomaly-only watchdog). Self-driving, unattended handoff, evidence-first review. Models/API keys/quotas not included.",
-    "type":  "module",
-    "license":  "MIT",
-    "author":  "James",
-    "repository":  {
-                       "type":  "git",
-                       "url":  "https://github.com/scrwzk2bzc-a11y/dsh-pjw.git"
-                   },
-    "homepage":  "https://github.com/scrwzk2bzc-a11y/dsh-pjw#readme",
-    "bugs":  {
-                 "url":  "https://github.com/scrwzk2bzc-a11y/dsh-pjw/issues"
-             },
-    "keywords":  [
-                     "dsh",
-                     "dsh-plugin",
-                     "deepseek-harness",
-                     "prw",
-                     "multi-agent",
-                     "workflow",
-                     "red-blue"
-                 ],
-    "publishConfig":  {
-                          "access":  "public"
-                      },
-    "main":  "index.js",
-    "exports":  {
-                    ".":  "./index.js",
-                    "./icon":  "./icon.svg",
-                    "./locale/*.json":  "./locale/*.json",
-                    "./package.json":  "./package.json"
-                },
-    "icon":  "./icon.svg",
-    "dsh":  {
-                "bundle":  {
-                               "patch":  "./cordis.patch.yml"
-                           }
-            },
-    "engines":  {
-                    "dsh":  "^0.3.0-rc.4",
-                    "node":  "\u003e=20"
-                },
-    "files":  [
-                  "index.js",
-                  "cordis.patch.yml",
-                  "skills",
-                  "locale",
-                  "docs",
-                  "README.md",
-                  "CHANGELOG.md",
-                  "LICENSE",
-                  "icon.svg"
-              ]
+  "name": "dsh-pjw",
+  "version": "0.2.0",
+  "description": "Project Review Workflow (PRW) for DeepSeek Harness: roundtable/red-blue planning → PLAN-FROZEN → three-layer PRW execution (Lead top; PM plan & code; Review plan & code review; WH execute & feed back to Lead; 300s anomaly-only watchdog). Self-driving, unattended handoff, evidence-first review. Models/API keys/quotas not included.",
+  "type": "module",
+  "license": "MIT",
+  "author": "James",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/scrwzk2bzc-a11y/dsh-pjw.git"
+  },
+  "homepage": "https://github.com/scrwzk2bzc-a11y/dsh-pjw#readme",
+  "bugs": {
+    "url": "https://github.com/scrwzk2bzc-a11y/dsh-pjw/issues"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "prw",
+    "multi-agent",
+    "workflow",
+    "red-blue"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./icon": "./icon.svg",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "icon": "./icon.svg",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "dsh": "^0.3.0-rc.4",
+    "node": ">=20"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "skills",
+    "locale",
+    "docs",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE",
+    "icon.svg",
+    "lib",
+    "bin",
+    "templates",
+    "test"
+  ],
+  "bin": {
+    "prw-preflight": "bin/prw-preflight.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "preflight": "node bin/prw-preflight.mjs"
+  }
 }

@@ -1,0 +1,17 @@
+{
+  "level": "L2",
+  "scores": {
+    "direction": 90,
+    "feasibility": 88,
+    "engineering": 86,
+    "riskCost": 85,
+    "delivery": 88
+  },
+  "blockers": {
+    "fatal": false,
+    "trueBlockers": 0,
+    "importantSecurity": 0,
+    "importantOther": {},
+    "minorCount": 0
+  }
+}

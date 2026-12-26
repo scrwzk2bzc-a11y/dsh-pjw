@@ -1,0 +1,30 @@
+{
+  "seat": "task-split",
+  "freeModelMaxScale": 120,
+  "freeModelScaleEvidence": "MODEL-SELECTION.md#20261226-1 + verified free-model trial reference (replace with real path/hash)",
+  "scaleUnit": "weighted-lines",
+  "blocks": [
+    {
+      "id": "A",
+      "objective": "first independently verifiable deliverable",
+      "input": ["PLAN-FROZEN.md"],
+      "output": "artifact A + evidence",
+      "verify": "deterministic check for A",
+      "mode": "serial",
+      "dependsOn": [],
+      "writeScope": ["work/A"],
+      "estimatedScale": 80
+    },
+    {
+      "id": "B",
+      "objective": "second independently verifiable deliverable",
+      "input": ["artifact A"],
+      "output": "artifact B + evidence",
+      "verify": "deterministic check for B",
+      "mode": "serial",
+      "dependsOn": ["A"],
+      "writeScope": ["work/B"],
+      "estimatedScale": 60
+    }
+  ]
+}
