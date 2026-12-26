@@ -2,7 +2,7 @@
 
 > 内部代号：PJW；npm 包名：`dsh-pjw`（npm 包名不能用中文）
 >
-> **v0.2.0（2026-12-26）：** 内置 `multiagent-pipeline` v0.7「自驱精简版」——用户交任务即授权，Lead/PM/WH/JC 在范围内自动拆解、执行、审查、验收、续跑；普通问题不再停下来等用户，只有外部登录/2FA、付费、越权/不可逆等真硬停才找用户。
+> **v0.2.0（2026-12-26）：** 内置 `multiagent-pipeline` v0.7「自驱精简版」——固定入口：先做红蓝规划（不套 PJW；红方提不出新的成立异议就放行冻结），再转入 PJW 执行（Lead/PM/WH/JC 自动拆解、执行、验收、续跑）。普通问题不再停下来等用户，只有外部登录/2FA、付费、越权/不可逆等真硬停才找用户。
 >
 > **默认 5 分钟看门狗 + 阻塞自查：** 任务一启动，Lead 就设每 5 分钟自动探查（文件 mtime、子代理状态、日志/消息），停了/空转就自行重开或续跑。遇到阻塞先搜同一工作区全部可能相关的文件（`.dsh/tasks`、其它会话留下的成功脚本/报告/日志、AGENTS、skills、automation），**不因成功案例在另一个会话就当作没有**；找不到再查手册/做小实验/换预授权路径。
 >
@@ -22,7 +22,7 @@ English: PJW is a role-separated, evidence-first workflow for DeepSeek Harness. 
   - `pjw-wh`：执行位；不派子代理。
   - `pjw-jc`：独立审查位；不派子代理、不改产物。
 - **6 个 Skill（随包交付，无需手拷）**
-  - `multiagent-pipeline` — PJW 主规则：签字、角色、文件总线、审查门、失败隔离、看门狗、官方手册优先。
+  - `multiagent-pipeline` — PJW 主规则：固定入口（先红蓝→PJW）、自驱、角色、文件总线、验收门、失败隔离、5 分钟看门狗、官方手册优先。
   - `pjw-decision` — 立项/重大转向的蓝红决策规划，也包含“用户指定置信阈值”的红蓝对抗复核模式。
   - `review-scoring`、`review-channel`、`anti-drift-check`、`review-rejection-brake` — JC 的定级、审查、防漂移、刹车门规则。
 
