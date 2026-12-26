@@ -3,7 +3,7 @@
  * - presets / skills are declared in cordis.patch.yml
  * - this Host half serves the read/log API for the live right-sidebar progress view
  */
-import { listTaskProjects, readTaskProject, appendTaskLog, setFreePrw } from "./lib/prw-progress-api.mjs";
+import { listTaskProjects, readTaskProject, appendTaskLog, setFreePrw, writeReviewRules } from "./lib/prw-progress-api.mjs";
 
 export const name = "dsh-pjw";
 
@@ -74,7 +74,7 @@ export function apply(ctx) {
       const id = url.searchParams.get("id") ?? "";
       const workspace = workspaceDirFor(url.searchParams.get("sessionId") ?? "");
       const p = readTaskProject(workspace, id);
-      return { ok: true, id: p.id, status: p.status, log: p.log.slice(-200) };
+      return { ok: true, id: p.id, status: p.status, log: p.log.slice(-200), reviewRules: p.reviewRules ?? "" };
     });
     route("/api/prw-progress/log", "POST", async (body) => ({
       ok: true, entry: appendTaskLog(workspaceDirFor(String(body.sessionId ?? "")), String(body.id ?? ""), body),
@@ -84,6 +84,9 @@ export function apply(ctx) {
       const status = setFreePrw(workspaceDirFor(String(body.sessionId ?? "")), String(body.id ?? ""), body.enabled);
       return { ok: true, freePrw: status.freePrw, status };
     });
+    route("/api/prw-progress/review-rules", "POST", async (body) => ({
+      ok: true, reviewRules: writeReviewRules(workspaceDirFor(String(body.sessionId ?? "")), String(body.id ?? ""), body.rules),
+    }));
 
     hostCtx.effect(() => () => {
       for (const dispose of disposers) { try { dispose(); } catch { /* ignore */ } }

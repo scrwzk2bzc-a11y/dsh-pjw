@@ -41,6 +41,16 @@ window.__ModuleLoader__.load({
         if (!r.ok || j.ok === false) throw new Error(j.error || `HTTP ${r.status}`);
         return j;
       },
+      async saveReviewRules(id, sessionId, rules) {
+        const r = await fetch('/api/prw-progress/review-rules', {
+          method: 'POST', credentials: 'same-origin',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ id, sessionId, rules }),
+        });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || j.ok === false) throw new Error(j.error || `HTTP ${r.status}`);
+        return j;
+      },
     };
 
     const COL = {
@@ -66,6 +76,9 @@ window.__ModuleLoader__.load({
       const [loading, setLoading] = useState(true);
       const [form, setForm] = useState({ actor: 'Lead', type: 'decision', message: '', evidence: '' });
       const [saving, setSaving] = useState(false);
+      const [rulesText, setRulesText] = useState('');
+      const [rulesFor, setRulesFor] = useState('');
+      const [rulesSaved, setRulesSaved] = useState(false);
 
       const loadTasks = useCallback(async () => {
         try {
@@ -88,6 +101,13 @@ window.__ModuleLoader__.load({
 
       useEffect(() => { loadTasks(); const t = setInterval(loadTasks, 5000); return () => clearInterval(t); }, [loadTasks]);
       useEffect(() => { loadSelected(selected); if (!selected) return; const t = setInterval(() => loadSelected(selected), 5000); return () => clearInterval(t); }, [selected, loadSelected]);
+      useEffect(() => {
+        if (data && data.id !== rulesFor) {
+          setRulesText(data.reviewRules || '');
+          setRulesFor(data.id);
+          setRulesSaved(false);
+        }
+      }, [data, rulesFor]);
 
       async function submitLog(ev) {
         ev.preventDefault();
@@ -105,6 +125,15 @@ window.__ModuleLoader__.load({
         if (!selected) return;
         setSaving(true); setError('');
         try { await api.setFreePrw(selected, sid, enabled); await loadSelected(selected); }
+        catch (e) { setError(String(e.message || e)); }
+        finally { setSaving(false); }
+      }
+
+      async function saveRules(ev) {
+        ev.preventDefault();
+        if (!selected) return;
+        setSaving(true); setError(''); setRulesSaved(false);
+        try { await api.saveReviewRules(selected, sid, rulesText); setRulesSaved(true); await loadSelected(selected); }
         catch (e) { setError(String(e.message || e)); }
         finally { setSaving(false); }
       }
@@ -137,8 +166,8 @@ window.__ModuleLoader__.load({
               h('input', { type: 'checkbox', role: 'switch', checked: s.freePrw === true, disabled: saving, onChange: e => toggleFreePrw(e.target.checked), 'aria-label': '免费 PRW 开关' }),
               h('span', { style: { fontWeight: 600 } }, '免费 PRW')
             ),
-            h('span', { style: { color: s.freePrw === true ? COL.success : COL.warn } },
-              s.freePrw === true ? '开启：当前实际执行模型全部为免费' : '关闭：当前实际运行含付费/混合模型')
+            h('span', { style: { color: s.freePrw === true ? COL.success : COL.muted } },
+              s.freePrw === true ? '免费优先' : '默认模型')
           ),
           h('div', { style: boxStyle },
             h('div', { style: { fontWeight: 700, fontSize: '14px', wordBreak: 'break-word' } }, s.title || selected),
@@ -172,6 +201,18 @@ window.__ModuleLoader__.load({
             h('div', { style: { display: 'flex', gap: '5px', flexWrap: 'wrap' } },
               h('input', { value: form.evidence, onChange: e => setForm({ ...form, evidence: e.target.value }), placeholder: '证据路径（可选）', 'aria-label': '证据', style: { ...inputStyle, flex: '1 1 120px' } }),
               h('button', { type: 'submit', disabled: saving || !form.message.trim(), style: { ...smallBtn, opacity: saving ? .6 : 1 } }, saving ? '记录中…' : '记录')
+            )
+          ),
+          h('form', { onSubmit: saveRules, style: boxStyle },
+            h('label', { htmlFor: 'prw-review-rules', style: { fontWeight: 600, display: 'block', marginBottom: '4px' } }, '自定义 Review 规则（本项目）'),
+            h('textarea', {
+              id: 'prw-review-rules', value: rulesText, onChange: e => { setRulesText(e.target.value); setRulesSaved(false); },
+              rows: 5, placeholder: '每行一条。只能加严，不可放宽 PLAN-FROZEN、官方手册或安全底线。',
+              style: { ...inputStyle, width: '100%', minHeight: '84px', resize: 'vertical', fontFamily: 'inherit', lineHeight: 1.45, boxSizing: 'border-box' },
+            }),
+            h('div', { style: { display: 'flex', gap: '6px', alignItems: 'center', marginTop: '5px', flexWrap: 'wrap' } },
+              h('button', { type: 'submit', disabled: saving, style: smallBtn }, '保存 Review 规则'),
+              rulesSaved ? h('span', { style: { color: COL.success, fontSize: '12px' } }, '已保存') : h('span', { style: { color: COL.muted, fontSize: '11px' } }, '保存到 REVIEW-RULES.md')
             )
           ),
           h('div', { style: boxStyle },

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { listTaskProjects, readTaskProject, appendTaskLog, safeTaskId, setFreePrw } from "../lib/prw-progress-api.mjs";
+import { listTaskProjects, readTaskProject, appendTaskLog, safeTaskId, setFreePrw, writeReviewRules } from "../lib/prw-progress-api.mjs";
 
 function setup() {
   const ws = fs.mkdtempSync(path.join(os.tmpdir(), "prw-api-"));
@@ -52,4 +52,13 @@ test("freePrw switch persists boolean and updates timestamp", () => {
   const on = setFreePrw(ws, "demo-1", true);
   assert.equal(on.freePrw, true);
   assert.throws(() => setFreePrw(ws, "demo-1", "true"), /enabled must be boolean/);
+});
+
+test("custom review rules persist in REVIEW-RULES.md and are returned with project", () => {
+  const ws = setup();
+  assert.equal(readTaskProject(ws, "demo-1").reviewRules, "");
+  writeReviewRules(ws, "demo-1", "- 必须检查输出编码\n- 禁止跳过安全用例\n");
+  const p = readTaskProject(ws, "demo-1");
+  assert.match(p.reviewRules, /必须检查输出编码/);
+  assert.throws(() => writeReviewRules(ws, "demo-1", "x".repeat(20001)), /too long/);
 });

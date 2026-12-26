@@ -40,5 +40,8 @@
 - **Free-PRW switch** in the sidebar progress view and `status.json.freePrw`: true only when all actually executing models are free; must be false when any paid/mixed model is in use (e.g. `PAID-OVERRIDE.md`). Watchdog keeps checking the free list while off; after verified switch back to free models, lead turns it on.
 - **PRW progress sidebar fix**: Host resolves the session's actual working directory from `sessions` + `workingDirectory`, so the right-sidebar view lists that session's `.dsh/tasks` projects; read and display were verified live in the running DSH window.
 
+- **Custom review rules**: the PRW sidebar now has a textarea to save per-project rules to `REVIEW-RULES.md`; Review must read and apply them (stricter only; cannot override PLAN-FROZEN, acceptance criteria, official manual or safety red lines).
+- **Free-PRW switch wording**: checked means 免费优先 (prefer current free, verified models); unchecked means 默认模型 (DSH/user default). Turn it off when actual execution is paid/mixed/default; only reopen after switching to verified free models.
+
 ## 0.1.0 — 2026-12-25
 - Initial public release (old PJW rules, 6 skills).
