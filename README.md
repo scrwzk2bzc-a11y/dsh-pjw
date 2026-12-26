@@ -94,6 +94,33 @@ node bin/prw-progress.mjs analyze <task-dir>
 node bin/prw-progress.mjs render <task-dir>   # 生成可读的 PROGRESS.html
 ```
 
+## 免费模型识别与 ≥100B 门槛
+
+`lib/prw-free-models.mjs` / `bin/prw-free-models.mjs` 只根据**当前目录快照**判断，不联网：
+
+- 覆盖已配置的 OpenRouter、Vercel AI Gateway、OpenCode Go（不能只扫 OpenCode Go 就宣称没有免费模型）；
+- **免费** = 该 provider 的输入价和输出价都严格为 0；名字带 `free` 不算证据，价格缺失/不可解析不算免费；
+- 只取可用的通用文字聊天候选；音乐/embedding/decision/只输出 tool-call 的专用模型、路由别名不选；
+- **≥100B 按总参数**（MoE 总参数；激活参数不能冒充总参数）；参数证据取目录描述、canonical id 或 Hugging Face safetensors total；无证据（`null`）不选；
+- 静态通过只是候选，派发前必须对候选实测；`429`、`404`、`400`（隐私开关拒绝）等都记 `blocked`，不能自动选。
+
+```sh
+node bin/prw-free-models.mjs <snapshot-dir>
+# snapshot-dir 内含 catalog-openrouter.json / catalog-vercel-ai-gateway.json / catalog-opencode-go.json
+# 以及可选的 parameter-evidence.json；输出 free-models-report.json
+```
+
+2026-12-26 自测（这些快照）：静态 ≥100B 候选 6 个；真实 smoke 返回 `PRW_FREE_OK` 的有 3 个：
+OpenRouter `prime-intellect/intellect-4:free`（284.33B）、OpenRouter `nvidia/nemotron-3.5-super-vl:free`（124.45B）、
+Vercel AI Gateway `reflection/beam-contributor`（501.27B）。其中前两个已在当前 profile 的 subagent allowedModels 中；
+`vercel-ai-gateway/reflection/beam-contributor` 尚未在 allowedModels，需先加入配置才可由子代理选型。
+`z-ai/glm-5.3:free` 静态 753.33B 但两次 429，`openrouter` `nvidia/nemotron-3-ultra-550b-a55b:free` 404，
+`opencode-go/beam-contributor` 400（训练数据隐私开关未开），均不能自动选。
+
+## 本轮失败自动拉起
+
+本轮运行失败（包括 `request timed out`、中断退出）不是硬停：Lead/监控线应在当前会话**立即重试并从已记录的中断点恢复**，不等用户点「继续」，也不等下一次 300 秒看门狗巡检。先短冷却同参数重试一次；仍失败则按已授权换模型或重开角色；每次写 `issue` / `decision` 项目日志。看门狗是保底，不是恢复的触发前置条件。只有外部硬停或多次重试仍不可恢复才 `BLOCKED`。
+
 ## 许可证
 
 MIT，见 [LICENSE](LICENSE)（版权署名保留历史归属 `James and PJW contributors`）。

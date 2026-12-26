@@ -69,11 +69,13 @@
   ],
   "bin": {
     "prw-preflight": "bin/prw-preflight.mjs",
-    "prw-progress": "bin/prw-progress.mjs"
+    "prw-progress": "bin/prw-progress.mjs",
+    "prw-free-models": "bin/prw-free-models.mjs"
   },
   "scripts": {
     "test": "node --test test/*.test.mjs",
     "preflight": "node bin/prw-preflight.mjs",
-    "progress": "node bin/prw-progress.mjs"
+    "progress": "node bin/prw-progress.mjs",
+    "free-models": "node bin/prw-free-models.mjs"
   }
 }
