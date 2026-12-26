@@ -25,5 +25,7 @@
 
 - Review restores the original **review-scoring five-dimension rubric** (direction 30 / feasibility 30 / engineering 15 / risk-cost 10 / delivery 15; L2 ≥85, L3 ≥90; direction or feasibility <75 returns), plus the 10 true blockers and quick-deduction table. Applies to both the implementation-plan gate and code/artifact gate; hard blockers cannot be offset by high scores.
 
+- **Free-model detection & selection**: between roundtable freeze and PRW start (and before each free-model dispatch), scan current free models; only currently-free models verified for the role/task may be selected. Maintain a model capability ledger keyed by the original Review five dimensions (direction30/feasibility30/engineering15/risk-cost10/delivery15) for the next selection; new candidates need a smoke test first. The 300-second watchdog also checks free-model-list changes and reports anomalies to Lead for next-selection preparation.
+
 ## 0.1.0 — 2026-12-25
 - Initial public release (old PJW rules, 6 skills).
