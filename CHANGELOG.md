@@ -9,6 +9,7 @@
 - Add RUNBOOK/decision-log/auto-resume expectations for unattended operation.
 - **Default 5-minute watchdog**: every task start schedules a recurring check (files mtimes, agent state, logs); stalled/empty runs are restarted automatically until done or hard-stopped.
 - **Blocked? Search the workspace first**: inspect `.dsh/tasks`, prior successful scripts/reports/logs from other sessions, AGENTS/skills/automation before asking; if still absent, try manuals, small experiments and authorized fallbacks. Do not assume a prior success in another session does not exist.
+- **L0 safety-boundary probe & safe-scope relaxation**: L0 investigation also maps allowed paths, secrets, network, commands, payments, concurrency and reversibility into a `SAFE-SCOPE`. Inside the proven safe range, process/runtime restrictions may be relaxed; outside or unknown, fall back to strict mode.
 - Align `pjw-decision` with the same authorization model.
 
 ## 0.1.0 — 2026-12-25
