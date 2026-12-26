@@ -112,8 +112,8 @@ node bin/prw-free-models.mjs <snapshot-dir>
 
 2026-12-26 自测（这些快照）：静态 ≥100B 候选 6 个；真实 smoke 返回 `PRW_FREE_OK` 的有 3 个：
 OpenRouter `prime-intellect/intellect-4:free`（284.33B）、OpenRouter `nvidia/nemotron-3.5-super-vl:free`（124.45B）、
-Vercel AI Gateway `reflection/beam-contributor`（501.27B）。其中前两个已在当前 profile 的 subagent allowedModels 中；
-`vercel-ai-gateway/reflection/beam-contributor` 尚未在 allowedModels，需先加入配置才可由子代理选型。
+Vercel AI Gateway `reflection/beam-contributor`（501.27B）。三者现均已加入当前 profile 的 subagent allowedModels；
+同时从 allowedModels 移除了未知大小的 Iceman、已非免费/失效的 SubQ `-free`、以及 30B 的 Lightning free（保留该模型自身配置，仅不允许子代理自动选）。
 `z-ai/glm-5.3:free` 静态 753.33B 但两次 429，`openrouter` `nvidia/nemotron-3-ultra-550b-a55b:free` 404，
 `opencode-go/beam-contributor` 400（训练数据隐私开关未开），均不能自动选。
 
