@@ -4,7 +4,7 @@
 
 - Renamed workflow **PJW → PRW**, role **JC → Review**; preset ids `prw-lead`, `prw-pm`, `prw-wh`, `prw-review`; `prw-decision` skill.
 - Fixed entry: **red-blue planning (not PRW)** until Red has no new valid objection → `PLAN-FROZEN.md` → PRW execution; PRW no longer reopens the plan gate.
-- Consolidated six skills into three: `multiagent-pipeline`, `prw-decision`, `review` (old four review skills and history moved to `docs/archive/`, not loaded).
+- Consolidated six skills into three: `multiagent-pipeline`, `prw-decision`, `review` (old four review skills and historical notes removed from the plugin package; only kept in a local task archive outside the package).
 - Added default 5-minute watchdog, unattended `RUNBOOK.md`/auto-resume, `RESUME.md`, workspace-first unblocking, `HANDOFF.md` requirements including credentials/login pointers only (never secret values), L0 safety-boundary investigation and `SAFE-SCOPE`.
 - Updated README, locale, package description, preset prompts and metadata.
 - Package/repo identifiers remain `dsh-pjw` for the published listing; 0.2.0 not yet on npm (login expired).
