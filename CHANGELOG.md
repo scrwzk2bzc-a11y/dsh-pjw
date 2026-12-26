@@ -21,7 +21,7 @@
 
 - **Two temporary lines, discarded after use**: Lead hosts the roundtable line (Blue/Red, direction & feasibility only) until PLAN-FROZEN; then those roles dissolve. PRW line starts from PLAN-FROZEN only and dissolves after delivery/abandon; no shared agents/context across lines or tasks.
 
-- WH execution feedback is substantive content (progress, outputs, exit/test results, deviations, errors, evidence). Ordinary feedback is handled inside PRW (PM/WH fix and recheck; Review/Lead verify); only feedback that overturns roundtable premises or changes direction/feasibility/goal/scope/acceptance returns to the roundtable.
+- WH execution feedback (progress, outputs, exit/test results, deviations, errors, evidence) goes **only to Lead**. Lead decides, then sends to PM for detailed handling; only Lead-judged premise changes/scope changes return to the roundtable.
 
 ## 0.1.0 — 2026-12-25
 - Initial public release (old PJW rules, 6 skills).
