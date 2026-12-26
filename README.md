@@ -46,7 +46,7 @@ dsh plugin --profile web add dsh-pjw
 桌面版在 **Plugins / 插件市场** 安装；也可 `dsh plugin --profile web add dsh-pjw@latest` 更新已装版本。安装后**重启 DSH**，新建会话选 **PRW Lead**（`prw-lead`）：
 把任务告诉它 → 它先走红蓝规划 → 红方无新异议冻结 → 再进 PRW 执行。
 
-> PRW 是流程名；npm 包 `dsh-pjw` 0.1.0 已发布，但其中是旧规则。0.2.0 尚未发布（npm 登录过期，需重新登录/2FA），不能把 GitHub 上的新版当作已上架。
+> PRW 是流程名；npm 包 **`dsh-pjw@0.2.1` 已发布且为 `latest`**（2026-12-26）。旧 0.1.0 是旧规则，请用新版。
 
 ## 边界
 

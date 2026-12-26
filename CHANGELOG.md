@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 — 2026-12-26
+
+- Documentation-only republish: corrected the release-status notice now that the PRW release is on npm, and included the custom Review rules / free-first switch docs.
+
 ## 0.2.0 — 2026-12-26
 
 - Renamed workflow **PJW → PRW**, role **JC → Review**; preset ids `prw-lead`, `prw-pm`, `prw-wh`, `prw-review`; `prw-decision` skill.
@@ -7,7 +11,7 @@
 - Consolidated six skills into three: `multiagent-pipeline`, `prw-decision`, `review` (old four review skills and historical notes removed from the plugin package; only kept in a local task archive outside the package).
 - Added default 5-minute watchdog, unattended `RUNBOOK.md`/auto-resume, `RESUME.md`, workspace-first unblocking, `HANDOFF.md` requirements including credentials/login pointers only (never secret values), L0 safety-boundary investigation and `SAFE-SCOPE`.
 - Updated README, locale, package description, preset prompts and metadata.
-- Package/repo identifiers remain `dsh-pjw` for the published listing; 0.2.0 not yet on npm (login expired).
+- Package/repo identifiers remain `dsh-pjw`; **0.2.0 was published to npm on 2026-12-26 (latest)** — tarball shasum `21cd5a17a9483460b5b616a4186060d3fe6d709a`.
 
 - Every roundtable seat must pass an **evidence threshold** (reliable evidence or a testable reasonable doubt) and a **role-scoped minimal-viability principle**: within its own role, keep reducing until further reduction would lose that seat's minimum requirement (Safety = minimum safety guarantee; Delivery = minimum on-disk artifact covering the goal; other seats likewise).
 

@@ -1,6 +1,6 @@
 {
   "name": "dsh-pjw",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Project Review Workflow (PRW) for DeepSeek Harness: roundtable/red-blue planning → PLAN-FROZEN → three-layer PRW execution (Lead top; PM plan & code; Review plan & code review; WH execute & feed back to Lead; 300s anomaly-only watchdog). Self-driving, unattended handoff, evidence-first review. Models/API keys/quotas not included.",
   "type": "module",
   "license": "MIT",
