@@ -7,6 +7,8 @@
 - Only real hard stops go to the user: external login / 2FA / CAPTCHA, payment/quota, irreversible or external publishing without permission, scope change.
 - Simplify review: L0/L1 PM self-check; L2/L3 one JC plan gate and one result gate; official-manual-first; one fix + re-review at most.
 - Add RUNBOOK/decision-log/auto-resume expectations for unattended operation.
+- **Default 5-minute watchdog**: every task start schedules a recurring check (files mtimes, agent state, logs); stalled/empty runs are restarted automatically until done or hard-stopped.
+- **Blocked? Search the workspace first**: inspect `.dsh/tasks`, prior successful scripts/reports/logs from other sessions, AGENTS/skills/automation before asking; if still absent, try manuals, small experiments and authorized fallbacks. Do not assume a prior success in another session does not exist.
 - Align `pjw-decision` with the same authorization model.
 
 ## 0.1.0 — 2026-12-25
