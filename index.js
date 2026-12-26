@@ -4,6 +4,7 @@
  * - this Host half serves the read/log API for the live right-sidebar progress view
  */
 import { listTaskProjects, readTaskProject, appendTaskLog, setFreePrw, writeReviewRules } from "./lib/prw-progress-api.mjs";
+import { isTimeoutFailure, createResumeLimiter, autoResumePrompt } from "./lib/prw-auto-resume.mjs";
 
 export const name = "dsh-pjw";
 
@@ -33,6 +34,7 @@ async function readJsonBody(req, maxBytes = 1 << 20) {
 }
 
 export function apply(ctx) {
+  installAutoResume(ctx);
   ctx.inject(["webServer"], (hostCtx) => {
     const server = hostCtx.webServer;
     const disposers = [];
@@ -92,4 +94,33 @@ export function apply(ctx) {
       for (const dispose of disposers) { try { dispose(); } catch { /* ignore */ } }
     });
   });
+}
+
+/** Listen for a terminal request-timeout error and immediately queue a continuation turn.
+ * Capped at 3 auto-resumes per 10 minutes per agent so a broken provider cannot tight-loop. */
+export function installAutoResume(ctx) {
+  const limiter = createResumeLimiter();
+  const pending = new Set();
+  ctx.on("agent/error", (payload) => {
+    const agent = payload?.agent;
+    if (!agent || !isTimeoutFailure(payload.error)) return;
+    if (pending.has(agent.id) || !limiter.allow(agent.id)) return;
+    pending.add(agent.id);
+    Promise.resolve(agent.whenIdle()).then(() => {
+      pending.delete(agent.id);
+      try {
+        const reason = payload.error?.message ?? payload.error?.code ?? "request timeout";
+        agent.followup({
+          source: { kind: "prw-auto-resume" },
+          content: [{ type: "text", text: autoResumePrompt(reason) }],
+        });
+      } catch { /* the agent may have been disposed between idle and followup */ }
+    }).catch(() => pending.delete(agent.id));
+  });
+  ctx.on("agent/disposed", ({ agent }) => {
+    if (!agent?.id) return;
+    pending.delete(agent.id);
+    limiter.reset(agent.id);
+  });
+  ctx.effect(() => () => { pending.clear(); limiter.clear(); });
 }

@@ -121,6 +121,8 @@ Vercel AI Gateway `reflection/beam-contributor`（501.27B）。其中前两个�
 
 本轮运行失败（包括 `request timed out`、中断退出）不是硬停：Lead/监控线应在当前会话**立即重试并从已记录的中断点恢复**，不等用户点「继续」，也不等下一次 300 秒看门狗巡检。先短冷却同参数重试一次；仍失败则按已授权换模型或重开角色；每次写 `issue` / `decision` 项目日志。看门狗是保底，不是恢复的触发前置条件。只有外部硬停或多次重试仍不可恢复才 `BLOCKED`。
 
+Host 插件已落代码：监听 `agent/error`，判定 timeout 类错误后等待当前 activity 到 `agent.whenIdle()`，立即 `agent.followup()` 注入 `[PRW 自动拉起]` 续跑消息（source `prw-auto-resume`）；每个 agent 10 分钟内最多自动拉起 3 次，防止坏 provider 无限循环。单元测试覆盖超时判定、限流和触发；真实超时事件尚未现场触发验证。
+
 ## 许可证
 
 MIT，见 [LICENSE](LICENSE)（版权署名保留历史归属 `James and PJW contributors`）。
