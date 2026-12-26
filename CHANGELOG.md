@@ -15,5 +15,7 @@
 
 - Review now has two gates derived from PLAN-FROZEN: **implementation-plan conformance gate** before coding and **artifact gate** after; it still does not reopen direction/feasibility.
 
+- **Dual-line architecture**: business line (Lead → PM → WH) advances delivery; independent monitoring line (Review + 5-minute watchdog) monitors drift, reviews plan/code, and watches status (read-only, cannot be bypassed).
+
 ## 0.1.0 — 2026-12-25
 - Initial public release (old PJW rules, 6 skills).

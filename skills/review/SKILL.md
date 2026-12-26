@@ -5,7 +5,7 @@ description: "Review 是 PRW 的守界审查：以 PLAN-FROZEN 为唯一方向�
 
 # Review（守界审查）
 
-Review 不重审圆桌的方向与可行性；方向唯一来自 `PLAN-FROZEN.md`。只做两道守界检查：
+Review 是监控线的审查岗：不重审圆桌的方向与可行性；方向唯一来自 `PLAN-FROZEN.md`。只做两道守界检查：
 
 1. **实施计划门**：PM 的实施计划（任务/WBS/改动范围）必须守住 `PLAN-FROZEN.md`：不漏目标、不超范围、不偷换路线、不违背关键前提/停止条件、不偷换验收。`PASS`→WH 执行；`FAIL`→PM/WH 改计划再送；缺依据/事实冲突→`BLOCKED`。
 2. **产物门**：代码/产物是否按过审实施计划落实，满足 `PLAN-FROZEN.md`、验收判据和官方手册，且证据可复现。
