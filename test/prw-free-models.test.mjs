@@ -9,6 +9,8 @@ test("parameter parser uses total params, not MoE active params", () => {
   assert.equal(parseTotalParametersB("about 2.5B active parameters out of 39.8B total").parametersB, 39.8);
   assert.equal(parseTotalParametersB("has 30B parameters with 3B active per token").parametersB, 30);
   assert.equal(parseTotalParametersB("40 billion total parameters and 2.5 billion active").parametersB, 40);
+  assert.equal(parseTotalParametersB("Multimodal 320B-total / 18B-active MoE with hybrid attention and tool calling.").parametersB, 320);
+  assert.equal(parseTotalParametersB("Preview of StepFun's Step 5: ~600B-total / 27B-active multimodal MoE").parametersB, 600);
   assert.equal(parseTotalParametersB("Stealth model, free for a limited time"), null);
   assert.equal(parseTotalParametersBFromId("reflection/beam-1.0-501b-a23b").parametersB, 501);
   assert.equal(parseTotalParametersBFromId("nvidia/nemotron-3-ultra-550b-a55b:free").parametersB, 550);
@@ -58,4 +60,27 @@ test("Vercel free requires language type and both input/output price 0", () => {
   assert.equal(c.length, 2);
   assert.equal(c.find(x => x.id === "reflection/beam-contributor").eligibleForLargeFree, true);
   assert.equal(c.find(x => x.id === "nvidia/nemotron-3.5-lightning-free").eligibleForLargeFree, false);
+});
+
+test("NVIDIA free requires the explicit Free Endpoint listing; no price fields are treated as free", () => {
+  const raw = { data: [
+    { id: "z-ai/glm-5.3-flash", owned_by: "z-ai" },
+    { id: "nvidia/nemotron-3.5-super-vl-120b-a12b", owned_by: "nvidia" },
+    { id: "nvidia/not-free-downloadable", owned_by: "nvidia" },
+  ] };
+  const free = [
+    { href: "/z-ai/glm-5-3-flash", title: "GLM 5.3 Flash", description: "Multimodal 320B-total / 18B-active MoE with reasoning and tool calling." },
+    { href: "/nvidia/nemotron-3.5-super-vl-120b-a12b", title: "Nemotron 3.5 Super VL", description: "Reasoning model for agentic, coding, tool-calling workloads." },
+  ];
+  const c = extractFreeCandidates("nvidia", raw, { nvidia: { "z-ai/glm-5.3-flash": { parametersB: 321.32, source: "test-hf" } } }, { nvidiaFreeEndpoints: free });
+  assert.equal(c.length, 2);
+  assert.ok(!c.find(x => x.id === "nvidia/not-free-downloadable"));
+  const glm = c.find(x => x.id === "z-ai/glm-5.3-flash");
+  assert.equal(glm.free, true);
+  assert.equal(glm.tools, true);
+  assert.equal(glm.parametersB, 321.32);
+  assert.equal(glm.parametersSource, "test-hf");
+  assert.equal(glm.eligibleForLargeFree, true);
+  assert.match(glm.freeEvidenceUrl, /build\.nvidia\.com\/z-ai/);
+  assert.equal(c.find(x => x.id === "nvidia/nemotron-3.5-super-vl-120b-a12b").parametersB, 120);
 });

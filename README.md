@@ -98,24 +98,28 @@ node bin/prw-progress.mjs render <task-dir>   # 生成可读的 PROGRESS.html
 
 `lib/prw-free-models.mjs` / `bin/prw-free-models.mjs` 只根据**当前目录快照**判断，不联网：
 
-- 覆盖已配置的 OpenRouter、Vercel AI Gateway、OpenCode Go（不能只扫 OpenCode Go 就宣称没有免费模型）；
-- **免费** = 该 provider 的输入价和输出价都严格为 0；名字带 `free` 不算证据，价格缺失/不可解析不算免费；
+- 覆盖已配置的 OpenRouter、Vercel AI Gateway、OpenCode Go、**NVIDIA Free Endpoint**（不能只扫一个 provider 就宣称没有免费模型）；
+- **免费**：OpenRouter / Vercel / OpenCode Go = 输入价和输出价都严格为 0；NVIDIA `/v1/models` 无价格字段，以 `https://build.nvidia.com/models` 明确标出的 **`Free Endpoint`** 为准（当前 28 个；普通可下载≠免费端点）；名字带 `free` 不算证据，价格缺失且无 provider 免费声明不算免费；
 - 只取可用的通用文字聊天候选；音乐/embedding/decision/只输出 tool-call 的专用模型、路由别名不选；
 - **≥100B 按总参数**（MoE 总参数；激活参数不能冒充总参数）；参数证据取目录描述、canonical id 或 Hugging Face safetensors total；无证据（`null`）不选；
 - 静态通过只是候选，派发前必须对候选实测；`429`、`404`、`400`（隐私开关拒绝）等都记 `blocked`，不能自动选。
 
 ```sh
 node bin/prw-free-models.mjs <snapshot-dir>
-# snapshot-dir 内含 catalog-openrouter.json / catalog-vercel-ai-gateway.json / catalog-opencode-go.json
-# 以及可选的 parameter-evidence.json；输出 free-models-report.json
+# snapshot-dir 内含 catalog-openrouter.json / catalog-vercel-ai-gateway.json / catalog-opencode-go.json / catalog-nvidia.json
+# 以及可选的 parameter-evidence.json、nvidia-free-endpoints.json（Free Endpoint 列表）；输出 free-models-report.json
 ```
 
-2026-12-26 自测（这些快照）：静态 ≥100B 候选 6 个；真实 smoke 返回 `PRW_FREE_OK` 的有 3 个：
+2026-12-26 自测（这些快照）：静态 ≥100B 候选 12 个（原 6 + NVIDIA 6）；真实 smoke 返回 `PRW_FREE_OK` 的有 5 个：
 OpenRouter `prime-intellect/intellect-4:free`（284.33B）、OpenRouter `nvidia/nemotron-3.5-super-vl:free`（124.45B）、
-Vercel AI Gateway `reflection/beam-contributor`（501.27B）。三者现均已加入当前 profile 的 subagent allowedModels；
+Vercel AI Gateway `reflection/beam-contributor`（501.27B）、
+NVIDIA `nvidia/nemotron-3.5-super-vl-120b-a12b`（124.45B）、NVIDIA `z-ai/glm-5.3-flash`（321.32B，约 70 秒）。
+OpenRouter 两个与 Vercel Beam、NVIDIA `z-ai/glm-5.3-flash` 已在当前 profile 的 subagent allowedModels；NVIDIA super-vl 原已在列表。
 同时从 allowedModels 移除了未知大小的 Iceman、已非免费/失效的 SubQ `-free`、以及 30B 的 Lightning free（保留该模型自身配置，仅不允许子代理自动选）。
 `z-ai/glm-5.3:free` 静态 753.33B 但两次 429，`openrouter` `nvidia/nemotron-3-ultra-550b-a55b:free` 404，
 `opencode-go/beam-contributor` 400（训练数据隐私开关未开），均不能自动选。
+NVIDIA 其余：`minimaxai/minimax-m3.1-flash`（220.49B）和 `moonshotai/kimi-k3.1-pro`（2.78T）180 秒超时；
+`nvidia/nemotron-3-ultra-550b-a55b`（560.52B）404；`stepfun-ai/step-5-preview`（604.34B）和 `thinkingmachines/inkling-2-small`（594.05B）150 秒超时，均暂 blocked。
 
 ## 本轮失败自动拉起
 

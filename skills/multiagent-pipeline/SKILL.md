@@ -104,11 +104,11 @@ description: "PRW v0.8 自驱精简流程：固定先红蓝规划（不走 PRW�
 
 ### 免费模型准确识别与 ≥100B（2026-12-26 用户定，优先适用）
 
-- **全 provider 扫描**：必须覆盖当前已配置、可能提供免费模型的 provider（OpenRouter、OpenCode Go、Vercel AI Gateway 等）。只扫一个 provider 就断言“没有免费模型”属于扫描不完整；不得据此跳过合格模型。
-- **准确的免费判定**：按各 provider 当前价格字段，文本输入价和输出价**同时严格为 0** 才算免费。名字带 `free`、suffix、旧 verified/routing 缓存都不算证据；价格缺失或无法解析为 unknown，不可自动选。只保留通用文字聊天且可用工具的候选；音乐、embedding、decision、只输出 tool-call 的专用模型、路由别名不算通用 PRW 模型。
+- **全 provider 扫描**：必须覆盖当前已配置、可能提供免费模型的 provider（OpenRouter、OpenCode Go、Vercel AI Gateway、NVIDIA Free Endpoint 等）。只扫一个 provider 就断言“没有免费模型”属于扫描不完整；不得据此跳过合格模型。
+- **准确的免费判定**：按各 provider 当前价格字段，文本输入价和输出价**同时严格为 0** 才算免费。NVIDIA 的 `/v1/models` 没有价格字段，不能因此把它略过：以 `build.nvidia.com/models` 明确标出的 **`Free Endpoint`** 徽章和对应模型链接为免费证据（当前 28 个）；普通可下载模型不等于 Free Endpoint。名字带 `free`、suffix、旧 verified/routing 缓存都不算证据；价格缺失且无 provider 免费声明的为 unknown，不可自动选。只保留通用文字聊天且可用工具的候选；音乐、embedding、decision、只输出 tool-call 的专用模型、路由别名不算通用 PRW 模型。
 - **≥100B 门槛**：按**总参数** ≥100B（MoE 用总参数，不拿激活参数顶替）。参数必须有证据：provider 目录描述、canonical id、Hugging Face safetensors total 等；未知/无证据/低于 100B 一律不选。
 - **必须自行烟测**：静态筛选只是候选。派发前对候选发最小 smoke（例如要求只回一个约定 token），确认 HTTP 200 且实际响应正确、工具能力满足；`429`、`404`、`400`（如隐私开关拒绝）等记 `blocked`，不能自动选。新候选重新烟测；只有“当前免费 + 总参数 ≥100B + 当前烟测通过 + 当前 profile 的 allowedModels 允许”才可自动接单。看门狗继续按当前目录和 smoke 状态复核。
-- **留证**：每次保存原始目录快照/哈希、免费价格证据、参数证据（含来源）、烟测时间与结果、blocked 原因。`bin/prw-free-models.mjs` 输出静态报告；烟测结果单独落盘，不能用旧名单充作已验证。
+- **留证**：每次保存原始目录快照/哈希、免费价格证据（NVIDIA 保存 Free Endpoint 列表/链接）、参数证据（含来源）、烟测时间与结果、blocked 原因。`bin/prw-free-models.mjs` 输出静态报告；烟测结果单独落盘，不能用旧名单充作已验证。
 
 ### 付费模型介入与退出（2026-12-26 用户定）
 
