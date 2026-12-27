@@ -22,6 +22,7 @@
 ## 三层架构
 
 > 完整可编辑架构（2026-12-27）：[文字/Mermaid 版](docs/ARCHITECTURE.md) · [可编辑图形版](docs/ARCHITECTURE.html)（浏览器打开，点「✏️ 开启编辑」可改文字并导出修改版）。
+> 想快速看懂：[PRW 一张图（可编辑思维导图）](docs/ONE-PAGE.html) · [简明文字版](docs/ONE-PAGE.md)。
 
 - **顶层 Lead**：确定目标、顶层规划、全过程防漂移/监控、最终验收。
 - **执行层**：PM（任务拆解、防漂移、做方案 & 代码）；Review（方案 & 代码审查）；WH（Review 通过后执行并反馈）。

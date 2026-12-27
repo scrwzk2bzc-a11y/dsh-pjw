@@ -2,6 +2,7 @@
 
 > 更新：2026-12-27 · 对应插件 `dsh-pjw` main（Unreleased；npm latest 仍为 0.2.0）  
 > 可编辑可视化版：[`ARCHITECTURE.html`](ARCHITECTURE.html)。本文件是文字源；改这里或直接改 HTML 都可以。
+> **只想快速看懂：** 先看 [`ONE-PAGE.html`](ONE-PAGE.html)（可编辑）或 [`ONE-PAGE.md`](ONE-PAGE.md)（文字/Mermaid 源）。
 
 PRW 不是一条流程，而是**两条临时线 + 一套插件支撑**：
 

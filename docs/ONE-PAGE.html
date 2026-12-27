@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRW 一张图｜简明思维导图</title>
+<style>
+  :root{--bg:#0a1120;--panel:#111c33;--panel2:#162746;--line:#36517d;--text:#eef4ff;--muted:#9fb2d0;--blue:#7dd3fc;--purple:#d8b4fe;--gold:#fde68a;--green:#86efac;--red:#fda4af}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 700px at 50% -15%,#152b4b 0,#0a1120 62%);color:var(--text);font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:1320px;margin:0 auto;padding:26px 24px 54px}
+  header{display:flex;gap:14px;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;margin-bottom:16px}
+  h1{font-size:32px;margin:0;letter-spacing:.5px}
+  .sub{color:var(--muted);font-size:14px;margin-top:4px}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap}
+  button{background:#1c2b4e;color:var(--text);border:1px solid #496193;border-radius:8px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer}
+  button:hover{background:#263b69}
+  button.primary{background:#14536b;border-color:#2a91b6}
+  #board{outline:none}
+  h2{font-size:15px;letter-spacing:.4px;margin:0 0 8px;color:#dce9ff;text-transform:none}
+  .small{font-size:12.8px;color:var(--muted)}
+  .tiny{font-size:11.5px;color:var(--muted)}
+  code{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#0a1324;border:1px solid #2f456a;border-radius:5px;padding:0 5px;color:#d7e6ff}
+  .flow{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+  .step{flex:1 1 160px;position:relative;padding:13px 14px;border:1px solid #3c5480;border-radius:13px;background:linear-gradient(135deg,#13213c,#0f1a30);min-height:86px}
+  .step b{display:block;font-size:15px;color:#fff;margin-bottom:2px}
+  .step .num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;border:1px solid #6580ae;margin-right:6px;color:#bcd2f7;font-size:12px}
+  .step.blue{border-color:#2f7294}.step.purple{border-color:#624b90}.step.green{border-color:#3c7d57}
+  .arrow{align-self:center;color:#7f9ac2;font-size:24px;padding:0 2px}
+  .mind{display:grid;grid-template-columns:190px 1fr;gap:22px;align-items:center;position:relative}
+  .root{position:relative;border:2px solid #8a73bd;background:linear-gradient(140deg,#2a2044,#152f47);border-radius:22px;padding:22px 18px;text-align:center;box-shadow:0 0 0 6px #8a73bd12}
+  .root .big{font-size:26px;font-weight:700;color:#fff}
+  .root .small{margin-top:4px}
+  .branches{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .branch{position:relative;border:1px solid var(--line);border-radius:14px;background:rgba(17,29,52,.93);padding:14px 16px;min-height:138px}
+  .branch::before{content:"";position:absolute;left:-12px;top:28px;width:12px;border-top:2px solid #5578ad}
+  .branch h3{font-size:15px;margin:0 0 6px;color:#fff}
+  .branch ul{margin:4px 0 0;padding-left:16px}
+  .branch li{margin:3px 0;font-size:12.8px;color:#d9e5fa}
+  .branch .k{color:#fff;font-weight:600}
+  .branch.plan{border-color:#2f7294;background:linear-gradient(135deg,#112b42,#102037)}
+  .branch.prw{border-color:#604583;background:linear-gradient(135deg,#211c3a,#13213a)}
+  .branch.watch{border-color:#80662d;background:linear-gradient(135deg,#2c2718,#171e2e)}
+  .branch.plug{border-color:#356b4a;background:linear-gradient(135deg,#112e21,#122238)}
+  .branch.plan h3{color:var(--blue)} .branch.prw h3{color:var(--purple)} .branch.watch h3{color:var(--gold)} .branch.plug h3{color:var(--green)}
+  .bridge{display:none}
+  .bottom{display:grid;grid-template-columns:1.25fr .9fr;gap:12px;margin-top:16px}
+  .rulebox{border:1px dashed #8d454f;background:#2c1823;border-radius:13px;padding:12px 15px;font-size:12.8px;color:#ffd9de}
+  .rulebox b{color:#fda4af}
+  .hintbox{border:1px solid #3a4f73;background:#101b31;border-radius:13px;padding:12px 15px;font-size:12.8px;color:#c9d8f0}
+  .legend{color:var(--muted);font-size:12px;margin-top:12px}
+  .pill{display:inline-block;border:1px solid #4d638a;border-radius:99px;padding:1px 8px;margin:2px 3px;background:#13213b;font-size:11.5px;color:#c8d8f1}
+  @media(max-width:900px){.wrap{padding:16px 12px 36px}h1{font-size:25px}.mind{grid-template-columns:1fr}.root{max-width:400px;margin:0 auto}.branches,.bottom{grid-template-columns:1fr}.branch::before{display:none}.arrow{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>PRW 一张图</h1>
+      <div class="sub">先圆桌定方向 → 冻结 → PRW 执行 → 交付。两条线都临时，用完即散。</div>
+    </div>
+    <div class="toolbar">
+      <button id="editBtn" class="primary" onclick="toggleEdit()">✏️ 开启编辑</button>
+      <button onclick="saveHtml()">⬇️ 导出修改后的 HTML</button>
+    </div>
+  </header>
+
+  <main id="board" contenteditable="false" spellcheck="false">
+    <div class="flow">
+      <div class="step blue"><b><span class="num">1</span>圆桌线 · 定方向</b><div class="small">Lead 主持；蓝方出方向/可行方案，红方提有证据的新异议；循环到没有新成立异议。</div></div>
+      <div class="arrow">→</div>
+      <div class="step"><b><span class="num">2</span>冻结</b><div class="small"><code>PLAN-FROZEN.md</code> + 任务树 <code>TASK-SPLIT</code>；蓝红/任务划分席解散。</div></div>
+      <div class="arrow">→</div>
+      <div class="step purple"><b><span class="num">3</span>PRW 线 · 执行</b><div class="small">Lead 顶层负责；PM 方案+代码；Review 两门都 PASS 才让 WH 执行。</div></div>
+      <div class="arrow">→</div>
+      <div class="step green"><b><span class="num">4</span>验收 · 交付</b><div class="small">WH 反馈只报 Lead → Lead 验收；达标交付，完成或放弃即收尾解散。</div></div>
+    </div>
+
+    <div class="mind">
+      <div class="root"><div class="big">PRW</div><div class="small">目标不变形<br>异常有人管<br>进度看得见</div></div>
+      <div class="branches">
+
+        <div class="branch plan">
+          <h3>① 规划｜圆桌线（临时）</h3>
+          <ul>
+            <li><span class="k">蓝方</span>：只谈方向和可行性、证据、边界、备选路线</li>
+            <li><span class="k">红方</span>：只提新异议；没证据/“我觉得”不算</li>
+            <li><span class="k">任务划分席</span>：任务树，并行优先，串行/脉动要写原因</li>
+            <li>出口：<code>PLAN-FROZEN.md</code> → 临时角色解散</li>
+          </ul>
+        </div>
+
+        <div class="branch prw">
+          <h3>② 执行｜PRW 线（临时）</h3>
+          <ul>
+            <li><span class="k">Lead</span>：目标/顶层规划/防漂移/全过程监控/最终验收</li>
+            <li><span class="k">PM</span>：任务拆解、实施方案、代码</li>
+            <li><span class="k">Review</span>：方案门 → 产物门；只看是否守住冻结案</li>
+            <li><span class="k">WH</span>：Review PASS 后执行；真实反馈只报 Lead</li>
+            <li>普通反馈：Lead 决策后发 PM 细化；不重开圆桌</li>
+          </ul>
+        </div>
+
+        <div class="branch watch">
+          <h3>③ 监控｜看门狗 + 自救</h3>
+          <ul>
+            <li><b>300 秒</b>只查：空转 / 停转 / 漂移 / 免费模型名单</li>
+            <li>有异常才报 Lead；正常静默</li>
+            <li><b>request timed out</b>：不等用户点“继续”，立即自动拉起</li>
+            <li>自动拉起每 agent 10 分钟最多 3 次</li>
+          </ul>
+        </div>
+
+        <div class="branch plug">
+          <h3>④ 支撑｜DSH 插件</h3>
+          <ul>
+            <li><span class="k">看进度</span>：标题栏「PRW 进度」→ 右侧栏，每 5 秒刷新</li>
+            <li><span class="k">记下来</span>：项目日志 <code>PROJECT-LOG.jsonl</code>、自定义 Review 规则</li>
+            <li><span class="k">选模型</span>：免费 + ≥100B + 工具可用 → smoke/试测 → 五维评分</li>
+            <li><span class="k">开关</span>：勾选=免费优先；不勾=默认模型；实际不是免费 PRW 时关掉</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="bottom">
+      <div class="rulebox"><b>硬停才找用户：</b>外部登录/2FA · 付费未授权 · 凭据交接 · 越权/不可逆 · 改目标/范围/验收。其它自驱推进。</div>
+      <div class="hintbox"><b>怎么看细节：</b>点 <span class="pill">PRW 进度</span> 看当前项目；要改流程看 <code>skills/</code>；要改插件看 <code>docs/ARCHITECTURE.md</code> 或 <code>docs/ARCHITECTURE.html</code>。<br><span class="tiny">这张只需记住：先圆桌 → 冻结 → PRW 执行；两条线用完即散。</span></div>
+    </div>
+    <div class="legend">可编辑：右上角「✏️ 开启编辑」直接改任意文字 → 「⬇️ 导出修改后的 HTML」保存。纯文字版也在 <code>docs/ONE-PAGE.md</code>。</div>
+  </main>
+</div>
+<script>
+let editing=false;
+function toggleEdit(){
+  editing=!editing;
+  const b=document.getElementById('board');
+  b.contentEditable=editing?'true':'false';
+  b.style.outline=editing?'2px dashed #86efac':'none';
+  b.style.outlineOffset='6px';
+  b.style.borderRadius='12px';
+  const btn=document.getElementById('editBtn');
+  btn.textContent=editing?'✅ 完成编辑（仍锁定）':'✏️ 开启编辑';
+  btn.className=editing?'':'primary';
+  if(editing) b.focus();
+}
+function saveHtml(){
+  const b=document.getElementById('board');
+  const was=b.contentEditable;
+  b.contentEditable='false';
+  b.style.outline='none';
+  const html='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+  b.contentEditable=was;
+  const blob=new Blob([html],{type:'text/html;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='PRW-一张图-修改版.html';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+</script>
+</body>
+</html>

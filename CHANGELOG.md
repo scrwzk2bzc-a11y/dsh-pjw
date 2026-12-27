@@ -12,6 +12,8 @@
 
 - **Architecture docs + editable diagram**: added `docs/ARCHITECTURE.md` (editable text/Mermaid: two temporary lines, client/Host/pure-lib layers, data sources, free-model gate + five-dim scoring, file tree, change guide, verification) and `docs/ARCHITECTURE.html` (self-contained dark diagram with contenteditable text and export-modified-HTML). README links both.
 
+- **One-page simple map**: added `docs/ONE-PAGE.html` (simple editable diagram: 4-step flow + 4-branch mind map) and `docs/ONE-PAGE.md`; linked from README and ARCHITECTURE. For the detailed architecture/change guide keep using `docs/ARCHITECTURE.md`.
+
 ## 0.2.1 — 2026-12-26
 
 - Documentation-only republish: corrected the release-status notice now that the PRW release is on npm, and included the custom Review rules / free-first switch docs.
