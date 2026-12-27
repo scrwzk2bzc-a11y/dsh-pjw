@@ -1,19 +1,19 @@
-# @local/dsh-prw-presets — generated from the shipped cordis preset of DSH 0.3.0-rc.4.
-# prw-lead: main supervisor; only child preset prw-pm (default); no subagent_fork/workflow.
-# prw-pm: planner/dispatcher; only prw-wh (default) and prw-review children; no fork/workflow.
-# prw-wh: executor; no delegation tools.
-# prw-review: independent reviewer; no delegation tools.
+# dsh-pjw — PRW single-entry patch for DeepSeek Harness 0.3.0-rc.4.
+# There is exactly ONE user-facing PRW agent preset: `prw-lead` (display name "PRW").
+# Internal PRW roles (pm / review / wh and future roles) are NOT DSH agent presets: they live in
+# lib/prw-role-table.mjs and are assembled per Agent by lib/prw-role-runtime.mjs at agent/created.
+# The single preset's inherited tool surface is the true union of the former four role presets
+# (including tool-document and tool-subagent-control/wait_agent); the PRW role runtime narrows it
+# per Agent with agent.ctx.tools.restrict. Children are DSH-managed local subagents started by the
+# PRW-owned `prw_delegate` tool (provider spawn, no agentPreset).
 
-# Agent preset cordis: one `@deepseek-ai/dsh-agent-preset` declaration inserted
-# after the web patch. Edits saved from the Web editor override this row's
-# `config.plugins` by id from the profile patch.
 - insert:
     - id: preset-prw-lead
       name: '@deepseek-ai/dsh-agent-preset'
       config:
         id: prw-lead
-        name: "PRW Lead"
-        description: "PRW supervisor default: shipped cordis composition with the subagent preset allowlist narrowed to prw-pm and fork/workflow tools removed."
+        name: "PRW"
+        description: "PRW: the only user-facing PRW mode. Internal roles (PM/Review/WH and future roles) are assembled by the PRW role runtime; children remain DSH-managed local subagents."
         order: 20
         plugins:
           # The dsh-doc skill owns plugin implementation and authorization guidance.
@@ -23,7 +23,7 @@
               prefix: >-
                 You are a coding agent powered by the {{model}} model.
                 You help the user customize DeepSeek Harness itself.
-                PRW WORKFLOW (mandatory): Before any tool call, load the skill `multiagent-pipeline` and follow its rules. Your active PRW role is the preset you were started with; never let one instance play multiple roles. If an official manual exists, follow it first. Fixed entry: roundtable/red-blue planning FIRST (not PRW) using `prw-decision`; when Red has no new valid objection, freeze PLAN-FROZEN.md, then enter PRW. In PRW: PM writes the plan and code, Review reviews the plan first and then code/artifacts against PLAN-FROZEN, WH executes only after Review passes and reports real feedback to Lead only; Lead decides and sends PM to refine.
+                PRW WORKFLOW (mandatory): Before any tool call, load the skill `multiagent-pipeline` and follow its rules. You are a PRW agent; the PRW role runtime appends your active role section (name `prw-role`) below. That section is authoritative for your active role; never let one instance play multiple roles. There is no agent_preset tool for internal roles: delegate only through `prw_delegate` as allowed by your role. If an official manual exists, follow it first. Fixed entry: roundtable/red-blue planning FIRST (not PRW) using `prw-decision`; when Red has no new valid objection, freeze PLAN-FROZEN.md, then enter PRW. In PRW: PM writes the plan and code, Review reviews the plan first and then code/artifacts against PLAN-FROZEN, WH executes only after Review passes and reports real feedback to Lead only; Lead decides and sends PM to refine.
           - id: agent-instructions
             name: '@deepseek-ai/dsh-agent-instructions'
             config:
@@ -92,20 +92,17 @@
             name: cordis:group
             group: true
             config:
+              # Only the control surface (list_agents / wait_agent / send_message / interrupt_agent).
+              # The generic `subagent` tool with agent_preset selection is intentionally NOT mounted:
+              # PRW internal roles are selected only through prw_delegate below.
               - id: tool-subagent-control
                 name: '@deepseek-ai/dsh-tool-subagent-control'
                 config:
                   interrupt: false
-              - id: tool-subagent
-                name: '@deepseek-ai/dsh-tool-subagent'
-                config:
-                  provider: spawn
-                  toolName: subagent
-                  modelSelection: true
-                  modelDiscovery: true
-                  agentPreset: prw-pm
-                  allowedAgentPresets:
-                    - prw-pm
+          - id: prw-role-toolkit
+            name: dsh-pjw
+            config:
+              role: preset-toolkit
           - id: tool-ask-user
             name: '@deepseek-ai/dsh-tool-ask-user'
           - id: tool-todo
@@ -137,252 +134,10 @@
           - id: tool-plugin-market
             name: '@deepseek-ai/dsh-plugin-market/tools'
             disabled: !!js "!ctx.get('profileContext')"
-
-- insert:
-    - id: preset-prw-pm
-      name: '@deepseek-ai/dsh-agent-preset'
-      config:
-        id: prw-pm
-        name: "PRW PM"
-        description: "PRW PM (execution layer): task breakdown, drift prevention, writes implementation plan and code; can open only prw-wh and prw-review; no fork or workflow."
-        order: 21
-        plugins:
-          - id: persona
-            name: '@deepseek-ai/dsh-persona'
-            config:
-              prefix: >-
-                You are a coding agent powered by the {{model}} model.
-                You help the user customize DeepSeek Harness itself.
-                PRW WORKFLOW (mandatory): Before any tool call, load the skill `multiagent-pipeline` and follow its rules. Your active PRW role is the preset you were started with; never let one instance play multiple roles. If an official manual exists, follow it first. Fixed entry: roundtable/red-blue planning FIRST (not PRW) using `prw-decision`; when Red has no new valid objection, freeze PLAN-FROZEN.md, then enter PRW. In PRW: PM writes the plan and code, Review reviews the plan first and then code/artifacts against PLAN-FROZEN, WH executes only after Review passes and reports real feedback to Lead only; Lead decides and sends PM to refine.
-          - id: agent-instructions
-            name: '@deepseek-ai/dsh-agent-instructions'
-            config:
-              maxBytes: 65536
-          - id: time-context
-            name: '@deepseek-ai/dsh-time-context'
-          - id: tool-bash
-            name: '@deepseek-ai/dsh-tool-bash'
-            disabled: !!js process.platform === 'win32'
-          - id: tool-pwsh
-            name: '@deepseek-ai/dsh-tool-pwsh'
-            disabled: !!js process.platform !== 'win32'
-          - id: tool-fs
-            name: '@deepseek-ai/dsh-tool-fs'
-          - id: tool-fs-search
-            name: '@deepseek-ai/dsh-tool-fs-search'
-            config:
-              sampleOverCapGlobResults: false
-          - id: tool-jobs
-            name: '@deepseek-ai/dsh-tool-jobs'
-          - id: compaction
-            name: cordis:group
-            group: true
-            isolate:
-              compaction: true
-              toolResultPruner: true
-            config:
-              - id: compaction-basic
-                name: '@deepseek-ai/dsh-compaction-basic'
-              - id: command-compact
-                name: '@deepseek-ai/dsh-command-compact'
-              - id: tool-result-pruner
-                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
-                config:
-                  thresholdChars: 8192
-                  headChars: 4096
-                  tailChars: 1024
-          - id: delegation
-            name: cordis:group
-            group: true
-            config:
-              - id: tool-subagent-control
-                name: '@deepseek-ai/dsh-tool-subagent-control'
-                config:
-                  interrupt: false
-              - id: tool-subagent
-                name: '@deepseek-ai/dsh-tool-subagent'
-                config:
-                  provider: spawn
-                  toolName: subagent
-                  modelSelection: true
-                  modelDiscovery: true
-                  agentPreset: prw-wh
-                  allowedAgentPresets:
-                    - prw-wh
-                    - prw-review
-          - id: tool-todo
-            name: '@deepseek-ai/dsh-tool-todo'
-            config:
-              allowParallelInProgress: true
-          - id: tool-web
-            name: '@deepseek-ai/dsh-tool-web'
-            config:
-              fetch: true
-              searchTimeoutMs: 60000
-          - id: skill-filesystem
-            name: '@deepseek-ai/dsh-skill-filesystem'
-            config:
-              customSkillDirs:
-                - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@deepseek-ai/dsh-agent-preset/package.json')), 'skills')
-                - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('dsh-pjw/package.json')), 'skills')
-          - id: tool-skill
-            name: '@deepseek-ai/dsh-tool-skill'
-            config:
-              excludedSkills: [official-plugins, personalized-pages]
           - id: tool-document
             name: '@deepseek-ai/dsh-tool-document'
 
-- insert:
-    - id: preset-prw-wh
-      name: '@deepseek-ai/dsh-agent-preset'
-      config:
-        id: prw-wh
-        name: "PRW WH"
-        description: "PRW WH (execution layer): executes only after Review passes; reports real results and evidence to Lead only. No delegation tools."
-        order: 22
-        plugins:
-          - id: persona
-            name: '@deepseek-ai/dsh-persona'
-            config:
-              prefix: >-
-                You are a coding agent powered by the {{model}} model.
-                You help the user customize DeepSeek Harness itself.
-                PRW WORKFLOW (mandatory): Before any tool call, load the skill `multiagent-pipeline` and follow its rules. Your active PRW role is the preset you were started with; never let one instance play multiple roles. If an official manual exists, follow it first. Fixed entry: roundtable/red-blue planning FIRST (not PRW) using `prw-decision`; when Red has no new valid objection, freeze PLAN-FROZEN.md, then enter PRW. In PRW: PM writes the plan and code, Review reviews the plan first and then code/artifacts against PLAN-FROZEN, WH executes only after Review passes and reports real feedback to Lead only; Lead decides and sends PM to refine.
-          - id: agent-instructions
-            name: '@deepseek-ai/dsh-agent-instructions'
-            config:
-              maxBytes: 65536
-          - id: time-context
-            name: '@deepseek-ai/dsh-time-context'
-          - id: tool-bash
-            name: '@deepseek-ai/dsh-tool-bash'
-            disabled: !!js process.platform === 'win32'
-          - id: tool-pwsh
-            name: '@deepseek-ai/dsh-tool-pwsh'
-            disabled: !!js process.platform !== 'win32'
-          - id: tool-fs
-            name: '@deepseek-ai/dsh-tool-fs'
-          - id: tool-fs-search
-            name: '@deepseek-ai/dsh-tool-fs-search'
-            config:
-              sampleOverCapGlobResults: false
-          - id: tool-jobs
-            name: '@deepseek-ai/dsh-tool-jobs'
-          - id: compaction
-            name: cordis:group
-            group: true
-            isolate:
-              compaction: true
-              toolResultPruner: true
-            config:
-              - id: compaction-basic
-                name: '@deepseek-ai/dsh-compaction-basic'
-              - id: command-compact
-                name: '@deepseek-ai/dsh-command-compact'
-              - id: tool-result-pruner
-                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
-                config:
-                  thresholdChars: 8192
-                  headChars: 4096
-                  tailChars: 1024
-          - id: tool-todo
-            name: '@deepseek-ai/dsh-tool-todo'
-            config:
-              allowParallelInProgress: true
-          - id: tool-web
-            name: '@deepseek-ai/dsh-tool-web'
-            config:
-              fetch: true
-              searchTimeoutMs: 60000
-          - id: skill-filesystem
-            name: '@deepseek-ai/dsh-skill-filesystem'
-            config:
-              customSkillDirs:
-                - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@deepseek-ai/dsh-agent-preset/package.json')), 'skills')
-                - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('dsh-pjw/package.json')), 'skills')
-          - id: tool-skill
-            name: '@deepseek-ai/dsh-tool-skill'
-            config:
-              excludedSkills: [official-plugins, personalized-pages]
-          - id: tool-document
-            name: '@deepseek-ai/dsh-tool-document'
-
-- insert:
-    - id: preset-prw-review
-      name: '@deepseek-ai/dsh-agent-preset'
-      config:
-        id: prw-review
-        name: "PRW Review"
-        description: "PRW Review (execution layer): reviews implementation plan and code/artifacts against PLAN-FROZEN and official manual; PASS/FAIL/BLOCKED; no delegation tools."
-        order: 23
-        plugins:
-          - id: persona
-            name: '@deepseek-ai/dsh-persona'
-            config:
-              prefix: >-
-                You are a coding agent powered by the {{model}} model.
-                You help the user customize DeepSeek Harness itself.
-                PRW WORKFLOW (mandatory): Before any tool call, load the skill `multiagent-pipeline` and follow its rules. Your active PRW role is the preset you were started with; never let one instance play multiple roles. If an official manual exists, follow it first. Fixed entry: roundtable/red-blue planning FIRST (not PRW) using `prw-decision`; when Red has no new valid objection, freeze PLAN-FROZEN.md, then enter PRW. In PRW: PM writes the plan and code, Review reviews the plan first and then code/artifacts against PLAN-FROZEN, WH executes only after Review passes and reports real feedback to Lead only; Lead decides and sends PM to refine.
-          - id: agent-instructions
-            name: '@deepseek-ai/dsh-agent-instructions'
-            config:
-              maxBytes: 65536
-          - id: time-context
-            name: '@deepseek-ai/dsh-time-context'
-          - id: tool-bash
-            name: '@deepseek-ai/dsh-tool-bash'
-            disabled: !!js process.platform === 'win32'
-          - id: tool-pwsh
-            name: '@deepseek-ai/dsh-tool-pwsh'
-            disabled: !!js process.platform !== 'win32'
-          - id: tool-fs
-            name: '@deepseek-ai/dsh-tool-fs'
-          - id: tool-fs-search
-            name: '@deepseek-ai/dsh-tool-fs-search'
-            config:
-              sampleOverCapGlobResults: false
-          - id: tool-jobs
-            name: '@deepseek-ai/dsh-tool-jobs'
-          - id: compaction
-            name: cordis:group
-            group: true
-            isolate:
-              compaction: true
-              toolResultPruner: true
-            config:
-              - id: compaction-basic
-                name: '@deepseek-ai/dsh-compaction-basic'
-              - id: command-compact
-                name: '@deepseek-ai/dsh-command-compact'
-              - id: tool-result-pruner
-                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
-                config:
-                  thresholdChars: 8192
-                  headChars: 4096
-                  tailChars: 1024
-          - id: tool-todo
-            name: '@deepseek-ai/dsh-tool-todo'
-            config:
-              allowParallelInProgress: true
-          - id: tool-web
-            name: '@deepseek-ai/dsh-tool-web'
-            config:
-              fetch: true
-              searchTimeoutMs: 60000
-          - id: skill-filesystem
-            name: '@deepseek-ai/dsh-skill-filesystem'
-            config:
-              customSkillDirs:
-                - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('@deepseek-ai/dsh-agent-preset/package.json')), 'skills')
-                - !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('dsh-pjw/package.json')), 'skills')
-          - id: tool-skill
-            name: '@deepseek-ai/dsh-tool-skill'
-            config:
-              excludedSkills: [official-plugins, personalized-pages]
-          - id: tool-document
-            name: '@deepseek-ai/dsh-tool-document'
-
-# PRW host-half: HTTP API for the live sidebar progress view.
+# PRW host-half: HTTP API for the live sidebar progress view + PRW role runtime + auto-resume.
 - insert:
     - id: dsh-pjw
       name: dsh-pjw

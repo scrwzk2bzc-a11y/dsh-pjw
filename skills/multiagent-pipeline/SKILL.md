@@ -46,7 +46,11 @@ description: "PRW v0.8 自驱精简流程：固定先红蓝规划（不走 PRW�
 | **WH（执行层）** | Review 通过后执行（运行、落盘/交付、验证），把真实反馈**只报给 Lead**；不给自己判 PASS、不绕过审查、不派代理。 |
 | **Review（执行层）** | 方案 & 代码审查：按 `PLAN-FROZEN.md` 做实施计划门与代码/产物门；审漂移、证据、安全红线；判 `PASS / FAIL / BLOCKED`；不重审方向与可行性、不替 PM 改稿。 |
 
-- 一个实例只一个角色；`subagent` 显式传 `agent_preset`（Lead→PM，PM→WH/Review）。
+- **唯一用户入口（2026-12-27 单入口）**：DSH 全局 `agentPresets` 只有 `prw-lead`（显示名 `PRW`）一个 PRW 预设；PM/Review/WH 是 PRW **内部角色**，不是 DSH preset。不要再传 `agent_preset`/`agentPreset` 选内部角色（也不存在旧 `subagent` 工具作为内部派发入口）。
+- **内部派发**：唯一入口是 PRW 自有工具 `prw_delegate({role, task, label?})`；Host 按 PRW 角色表校验调用者→目标：`lead → pm`、`pm → review | wh`，`review/wh` 是叶子不可再派；未知/越级/自派/冒用一律在创建 child 前拒绝。允许的角色由一个真实 DSH 托管本地可续子代理承载（`provider: spawn`、不传 agentPreset、预保留 childId；`origin: subagent`、`parentSession`、catalog/容量/消息/冷恢复走 DSH）。角色提示段（`prw-role`）与继承工具掩码由 PRW 运行时在 `agent/created` 装配：首轮前生效，冷恢复自动重装，装配失败 fail-closed。不要自称/自选角色；以运行时附上的角色段为准。
+- **等待硬要求（R4/U9）**：派出且仍需要子结果的角色（Lead 对 PM、PM 对 Review/WH）必须在所需结果到齐前**保持在途等待活动**（如调用 `wait_agent`，中间角色掩码保留该工具）。一次 `wait_agent` 返回只说明 inbox 有新输入（可能是超时或无关消息），不等于子任务完成；结果未到齐须**续等**（如超时返回 `timedOut:true` 后再等）。不得派完即结束轮次、不得依赖孙级通知自动升级到根或离线补发。
+- **通知边界（N2）**：`parent` 完成通知只在结算时**直接父仍在线、fiber ACTIVE、同树且未进入 closing** 时由 DSH 提供投递路径（含常驻 idle 父）；离线/已释放/非同树/closing 不保证、无排队/持久化/重试/升级/补发。已进入 closing 的直接父即使 fiber 仍 ACTIVE，通知也可能丢或不被消费。负向对照（PM 不等待即被释放→WH 通知预期丢失）是 DSH 既定边界，不是待修缺陷；不得写成“通知必达”。U9 实测基于真实 DSH + 脚本化 mock 模型：正向 fast/timeout 续等通过，但等待是角色规则硬要求+工具保留，**不是 DSH 强制**，不证明任意模型遵从率；若 (a) 不可靠，只能由 Lead 显式采纳 (b) PRW 持久中继（新增机制，需重报范围）或转路线 A，不得静默改用 caller/隐藏 preset。
+- **工具掩码边界（R3）**：`tools.restrict` 只收窄继承工具（被掩工具 schema/条目不可见、直接调用派发前被拒）；scope 自身注册/inclusion、独立提示文本、skill 目录、PTC `run_code` transport 可能残留；不是安全沙箱。单 preset 继承面取旧四角色工具真并集（含 `tool-document`/`wait_agent`）；`tool-document` 的 `document_*` 是 per-Agent provider，在 office skill 激活后才出现在 schema，角色 allow 预置不丢。
 - 写边界冲突则串行；同一文件不并发写。用户直接让主会话做的规则/配置维护、纯文字问答不派工。
 
 ## 3. PRW 执行闭环（红蓝放行后）

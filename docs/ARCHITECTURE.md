@@ -164,7 +164,7 @@ bin/prw-free-models.mjs   <snapshot-dir> [--bench <probe.json>] [--ledger <out.j
 
 ### 2.5 预设与技能（规范层）
 
-- `cordis.patch.yml` 注入四个预设：`prw-lead`、`prw-pm`、`prw-wh`、`prw-review`，skills 路径由 `dsh-pjw/package.json` 的 `skills` 目录解析。
+- `cordis.patch.yml` 只注入**一个** DSH Agent preset：`prw-lead`（显示名 PRW，唯一用户入口；旧 `prw-pm`/`prw-wh`/`prw-review` 声明已删除）。PM/Review/WH 等是 PRW 内部角色：`lib/prw-roles/*.mjs` + `lib/prw-role-table.mjs` + `lib/prw-role-runtime.mjs` + `lib/prw-delegate-tool.mjs`，在 `agent/created` 装配，不是用户可选 preset；skills 路径由 `dsh-pjw/package.json` 的 `skills` 目录解析。
 - `skills/multiagent-pipeline/SKILL.md`：总流程 / 角色 / 硬停 / 自动拉起 / 模型选择 / 免费开关 / 看门狗。
 - `skills/prw-decision/SKILL.md`：圆桌蓝红 + 任务划分席；只规划，不套 PRW。
 - `skills/review/SKILL.md`：Review 两门、五维评分、真阻断、扣分、自定义 Review 规则、模型能力账本。
@@ -245,8 +245,8 @@ flowchart LR
 ```text
 dsh-pjw/
 ├─ package.json                 # 版本、dsh.client、bin、exports、files
-├─ cordis.patch.yml             # 四个 preset + Host 插件插入行
-├─ index.js                     # Host：progress API + auto-resume
+├─ cordis.patch.yml             # 唯一 preset prw-lead + PRW toolkit/Host 插入行
+├─ index.js                     # Host/preset 双分支：progress API + auto-resume + 角色运行时/prw_delegate
 ├─ client.js                    # Client：PRW 进度按钮 + 右侧栏 panel
 ├─ README.md / CHANGELOG.md
 ├─ icon.svg
@@ -308,7 +308,7 @@ dsh-pjw/
 | 进度字段、日志格式、HTML 快照 | `lib/prw-progress.mjs` + `templates/status.example.json` | `status.freePrw` 是布尔；日志 append-only |
 | 侧边栏 UI / 文案 / 刷新间隔 | `client.js` | 用 `--dsw-alias-*` 主题；注册 slots 后需重载插件/刷新页 |
 | Host API 路由 / 权限 | `index.js` | 只注册 exact route；task id 校验；同源检查 |
-| 预设提示词 / 角色 | `cordis.patch.yml` 中四个 preset；`skills/` | 改名/改技能后同步 `~/.dsh/skills` 和 AGENTS；需重载 |
+| 预设提示词 / 角色 | `cordis.patch.yml` 唯一 `prw-lead` preset；内部角色 `lib/prw-roles/*.mjs` + `lib/prw-role-table.mjs` + `lib/prw-role-runtime.mjs`；`skills/` | 新增内部角色只改 PRW 角色表/运行时，不加 DSH preset；改技能后同步 `~/.dsh/skills` 和 AGENTS；需重载 |
 | 模型可用清单 | `~/.dsh/profiles/desktop/cordis.patch.yml` 的 provider models + allowedModels | 先备份；改后验证 YAML；`plugin_manager set_bundle target=dsh-pjw enabled=true` 重载 |
 | 项目数据 | `~/.dsh/.../default-workspace/.dsh/tasks/<task-id>/` | 改状态/日志/Review 规则请走 CLI/侧边栏或同一 schema |
 
@@ -316,7 +316,7 @@ dsh-pjw/
 
 ```sh
 cd dsh-pjw
-node --test test/*.test.mjs                # 当前 40 tests
+node --test test/*.test.mjs                # 当前 106 tests（既有 40 + 新单测 53 + 生产 QA 集成 13）
 node --check index.js && node --check client.js
 node bin/prw-free-models.mjs <snapshot-dir> --bench <probe.json>
 node bin/prw-progress.mjs show <task-dir>
@@ -332,3 +332,17 @@ node bin/prw-progress.mjs render <task-dir>
 
 1. 纯文字/Mermaid：直接改本文件。
 2. 图形版：用浏览器打开 `docs/ARCHITECTURE.html` → 右上角 **「✏️ 开启编辑」** → 直接改文字 → **「⬇️ 导出修改后的 HTML」** 保存修改版。
+
+---
+
+## 2026-12-27 架构更新：单 preset + PRW 角色运行时（当前实现）
+
+- `cordis.patch.yml`：唯一 `@deepseek-ai/dsh-agent-preset` 行 `preset-prw-lead`（config.id `prw-lead`，name `PRW`）；原 `preset-prw-pm/wh/review` 三行与 `subagent` 工具行已删除。预设内新增 `prw-role-toolkit`（`dsh-pjw` 的 preset 作用域半体，仅注册继承工具 `prw_delegate`）与 `tool-document`；保留 `tool-subagent-control`（`wait_agent/list_agents/send_message` 可用；`interrupt_agent` 因当前 `interrupt:false` 不提供，`droppedUnknown` 含它）。
+- `index.js`：`apply(ctx, config)` 双分支——`config.role === 'preset-toolkit'` 时只 `installRoleToolkit`；主机挂载保留自动拉起+6 条侧边栏 HTTP 路由并 `installRoleRuntime`。`roleFaults`/`roleDebug` 仅隔离测试注入/只读诊断，发布配置不设。
+- `lib/prw-role-table.mjs` + `lib/prw-roles/{lead,pm,review,wh}.mjs` + `lib/prw-role-schema.mjs`：纯数据/纯校验的内部角色表（lead→pm；pm→review|wh；叶不可派），无 DSH preset 注册。
+- `lib/prw-role-identity.mjs`：`$DSH_HOME/prw/role-identities.json`（可 `PRW_ROLE_STORE`）耐久 `childId→role`；`reserve` 生成 `session-<uuid>` 并原子写（fsync+rename）；仅允许子角色 pm/review/wh（child 不能声称 lead）。
+- `lib/prw-delegate-policy.mjs`：纯授权/模型策略（inherit，不硬编码模型名/不传 agentOptions/agentPreset）。
+- `lib/prw-role-assembly.mjs`：`planRoleAssembly(role, inheritedTools)`（allow 仅取实际继承面、缺必需工具 fail-closed、**不点名 `run_code`**、不把 scope 自身/inclusion 当掩码目标）。
+- `lib/prw-role-runtime.mjs`：主机 `agent/created` listener；根 Lead 由 `agentPresets.composedPreset(agent.ctx)==='prw-lead'` 且非 subagent 识别；子代理只读自身持久记录；用 `tools.restrict({allow})` 自身校验继承面（将 `providerGated` 的 document_*/web_*/exit_plan_mode 预置 allow，仅丢弃 DSH 报 unknown 的平台缺失名），随后 `planRoleAssembly` 校验必需工具，失败/异常抛 `PRW_ROLE_ASSEMBLY_FAILED` 拒绝创建/恢复；成功才记 WeakMap 角色与审计。
+- `lib/prw-delegate-tool.mjs`：plain `ToolDefinition` `prw_delegate`（无需 import `@deepseek-ai/dsh-tools`）；顺序=授权→模型策略→`reserve`→`startActivation({provider:'spawn', childId, label, parent, prompt, signal, delivery:'parent'})`；拒绝/异常审计+失败状态。
+- 通知/等待/掩码边界与迁移代价见 `README.md` 同日期章节与 `docs/MIGRATION-SINGLE-ENTRY.md`；实测证据在任务目录 `work/spikes/**`（W0）与 `runs/qa/**`（生产 QA）；均为隔离 DSH_HOME + 本地 mock LLM，不触碰真实 profile/安装目录。未端到端实测：office skill 激活后 `document_*` 在 PM/Review/WH 的真实 schema/调用（仅 DSH `restrict` 接受 `providerGated` 与源码机制证据）、真实 Web UI/真实 profile 切换、真实模型等待遵从率、真实 timeout 对 PRW 子代理端到端自动拉起、PTC 根（默认 native 未启用）。

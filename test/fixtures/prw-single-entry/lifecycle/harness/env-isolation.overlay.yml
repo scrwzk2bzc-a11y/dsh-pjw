@@ -1,0 +1,19 @@
+# Test-environment toggles for a base-only isolated DSH profile (never installed in the real profile).
+# The real desktop/web composition enables the preset registry and disables these base host-composition
+# delegation rows per preset; base alone keeps them, so the isolated runner mirrors that environment here.
+- id: agent-preset-registry
+  name: '@deepseek-ai/dsh-agent-preset-registry'
+  disabled: false
+  config:
+    default: prw-lead
+- id: tool-subagent
+  disabled: true
+- id: tool-subagent-fork
+  disabled: true
+- id: tool-workflow
+  disabled: true
+- id: tool-agent-team
+  disabled: true
+- insert:
+    - id: cordis-host-runner
+      name: '@deepseek-ai/dsh-cordis-host-runner'

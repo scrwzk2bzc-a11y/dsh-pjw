@@ -162,5 +162,6 @@ function saveHtml(){
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 </script>
+<section id="single-entry-2026-12-27"><h2>2026-12-27 单入口更新（当前现状）</h2><p>唯一用户入口 PRW（DSH preset prw-lead）；PM/Review/WH 是 PRW 内部角色，由角色表+运行时在 agent/created 装配（职责段+继承工具掩码，首轮前生效、冷恢复重装、失败 fail-closed）。派发只用 prw_delegate（Host 授权 lead→pm、pm→review|wh；耐久 childId→role；DSH spawn 托管本地可续子代理，不传 agentPreset）。中间角色须保持 wait_agent 在途，超时/无关输入返回≠完成须续等；parent 通知只在直接父在线/ACTIVE/同树且未 closing 时送达，离线/释放/closing 不保证/不升级/不补发；实测为脚本化 mock 模型，不称任意模型遵从率或通知必达。掩码仅继承面、非安全沙箱。记录过 prw-pm/prw-review/prw-wh 的会话不可冷恢复，旧 prw-lead 根可恢复。详见 docs/MIGRATION-SINGLE-ENTRY.md。</p></section>
 </body>
 </html>

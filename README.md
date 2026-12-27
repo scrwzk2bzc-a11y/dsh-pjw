@@ -35,8 +35,8 @@
   - `multiagent-pipeline` — PRW 主流程：红蓝入口、角色、自驱、看门狗、RUNBOOK/RESUME、搬家文档、L0 安全边界、硬停。
   - `prw-decision` — 红蓝规划方法：蓝方方案→红方有证据异议→蓝方回应，直到红方无新成立异议→冻结 `PLAN-FROZEN.md`；不套 PRW。
   - `review` — Review 的方案 & 代码审查：实施计划门 + 代码/产物门（合并替代旧四份审查规则）。
-- **4 个 Agent 预设**
-  - `prw-lead`（顶层 Lead）、`prw-pm`（任务拆解、方案&代码）、`prw-wh`（Review 通过后执行并反馈）、`prw-review`（方案 & 代码审查）。Lead 可派生 `prw-pm`；PM 可派生 `prw-wh` / `prw-review`。
+- **1 个用户入口 Agent 预设（唯一 PRW 模式）**
+  - `prw-lead`（显示名 **PRW**；保留 id 兼容旧 `prw-lead` 根会话）。顶层 Lead、PM、Review、WH 与未来角色都是 PRW **内部角色**（`lib/prw-roles/*.mjs` + `lib/prw-role-table.mjs` + `lib/prw-role-runtime.mjs` 在 `agent/created` 装配职责段与继承工具掩码），**不再注册为 DSH Agent preset**、不出现在名册/模式列表。内部派发只用 PRW 自有工具 `prw_delegate({role, task, label?})`：`lead → pm`、`pm → review | wh`；`review/wh` 为叶子不可再派；旧 `subagent`/`agent_preset` 枚举已删除（旧四 preset 现状已移除，见 `docs/MIGRATION-SINGLE-ENTRY.md`）。
 
 ## 安装与开始
 
@@ -46,16 +46,16 @@
 dsh plugin --profile web add dsh-pjw
 ```
 
-桌面版在 **Plugins / 插件市场** 安装；也可 `dsh plugin --profile web add dsh-pjw@latest` 更新已装版本。安装后**重启 DSH**，新建会话选 **PRW Lead**（`prw-lead`）：
+桌面版在 **Plugins / 插件市场** 安装；也可 `dsh plugin --profile web add dsh-pjw@latest` 更新已装版本。安装后**重启 DSH**，新建会话选 **PRW**（唯一预设 id `prw-lead`；不再有 PM/Review/WH 模式可选）：
 把任务告诉它 → 它先走红蓝规划 → 红方无新异议冻结 → 再进 PRW 执行。
 
 > npm 包 **`dsh-pjw@0.2.0` 已发布且为 `latest`**（2026-12-26）。0.1.0 是旧规则，请用 0.2.0；本地 main 的后续改进尚未发布到 npm。
 
 ## 边界
 
-- 纯预设 + 技能包，无 UI 面板、无 Host 后台进程、无模型/API Key/额度；无运行时依赖、无安装脚本、无遥测、无网络请求。
+- 单 preset + PRW 内部角色运行时 + 3 个技能；Host 半体提供侧边栏进度/日志/反馈路由与超时自动拉起（无独立 UI 面板、无额外后台进程）；Client 半体注册侧边栏视图；不含模型/API Key/额度；无运行时依赖、无安装脚本、无遥测、无网络请求。
 - 提示词级治理，不是 OS 级安全沙箱；实际权限来自 DSH preset/工具配置。官方手册优先、隐私/凭据不泄露、未授权不付费/不可逆。
-- 静态校验（JSON/YAML、引用、pack）已过；**运行时加载/预设改名后的新会话激活尚未验证**，需重启后用新会话确认。
+- 隔离 DSH 0.3.0-rc.4（独立 `DSH_HOME`）+ 本地 mock LLM 已实测生产 bundle：新会话角色装配、旧 `prw-lead` 根冷恢复、PM 子代理两进程冷恢复、嵌套等待 fast/timeout 续等、授权拒绝、5 注入点 fail-closed（`test/prw-single-entry-*.test.mjs`，任务目录 `runs/qa/**`）。**未在真实 profile/Web UI 上切换验证**；真实模型对等待硬规则的遵从率、真实 timeout 事件对 PRW 子代理的端到端自动拉起、office skill 激活后 `document_*` 的真实 schema/调用也未端到端实测。
 - 插件只包含以上 3 个技能，不携带旧版审查评分、旧版打回规则或历史复盘文档。
 
 
@@ -157,3 +157,16 @@ Host 插件已落代码：监听 `agent/error`，判定 timeout 类错误后等�
 ## 许可证
 
 MIT，见 [LICENSE](LICENSE)（版权署名 `James and PRW contributors`）。
+
+---
+
+## 2026-12-27 单入口与内部角色运行时（当前现状）
+
+- 用户只看到一个 PRW 模式：唯一全局 DSH preset `prw-lead`（显示名 **PRW**）。`prw-pm`/`prw-review`/`prw-wh` 不再是 DSH preset，也不在名册/模式列表。
+- PM / Review / WH 是 PRW 内部角色（`lib/prw-roles/*.mjs` → `lib/prw-role-table.mjs`）。Host 侧 `prw_delegate({role, task, label?})` 按角色树授权（`lead→pm`；`pm→review|wh`；review/wh 为叶子不可再派；未知/越级/自派/冒用创建 child 前拒绝），先耐久登记 `childId→role`（`$DSH_HOME/prw/role-identities.json`，默认值；可用 `PRW_ROLE_STORE` 覆盖）并用预保留 `childId` 调 DSH `ctx.subagents.startActivation({provider:'spawn', delivery:'parent'})`，**不传 agentPreset**；子代理仍是 DSH 托管本地可续子代理（child Agent+Session、catalog、容量、消息、冷恢复）。
+- 运行期 `agent/created`（新建与冷恢复共用、串行、首步前）按 Agent 自己的持久角色记录装配：`agent.ctx.systemPrompt.section` 叠加 `prw-role` 段 + `agent.ctx.tools.restrict({allow})` 收窄继承工具；装配失败抛错使创建/恢复失败（fail-closed），不会以完整工具集起跑。未知/缺失身份的子代理 fail-closed。
+- 单 preset 继承面=旧四角色工具**真并集**（补旧 Lead 缺的 `tool-document`，保留 `tool-subagent-control`：`wait_agent/list_agents/send_message` 可用，`interrupt_agent` 仅在宿主开启 `interrupt` 时提供（当前配置 `interrupt:false`，**当前不提供**，运行时审计 `droppedUnknown` 含它）；旧 `subagent`/`agent_preset` 由 `prw_delegate` 取代）。**N1 机制证据**：`tool-document` 是 per-Agent provider，`document_*` 在 office skill 激活/历史声明后才出现；运行时用 DSH `tools.restrict({allow})` 的继承面校验预置入 allow（`providerGated`，生产实测 PM：`web_search` + `document_convert/recalculate/render`；`web_fetch` 在首轮可见面），不会因首轮不可见而判缺；必需工具确缺则 fail-closed。**未端到端实测**：没有实际加载 office skill 后再请求确认 `document_*` 出现在 PM/Review/WH 的 schema 或被调用；当前证据是 DSH `restrict` 接受其继承注册与 DSH 源码机制，不称“激活后已实测可用”。
+- 工具掩码只保证被掩继承工具 schema/条目不可见、直接调用派发前被拒；scope 自身注册/inclusion、独立提示文本/skill 目录、PTC `run_code` 不在承诺内（PRW 单 preset 默认 native 根）；是角色约束，不是安全沙箱。
+- **等待/通知**：中间角色（Lead 对 PM、PM 对 Review/WH）在所需结果到齐前必须保持至少一个在途 `wait_agent`；一次返回（超时/无关输入）≠完成，未到齐须续等，不得派完即结束轮次。`parent` 完成通知只在结算时直接父在线、fiber ACTIVE、同树且未进入 closing 时有 DSH 投递路径；离线/已释放/非同树/closing 不保证、无升级/重试/补发。U9 实测=真实 DSH 0.3.0-rc.4 运行时+隔离脚本化 mock 模型（正向 fast/timeout 续等、负向不等待丢失对照）；它不是任意模型遵从率证明，也不构成通知必达，本版本未实现 (b) 持久中继。
+- **升级/兼容**：任何日志记录过 `prw-pm`/`prw-review`/`prw-wh` 的会话（含历史手动选的根会话）不可再冷恢复；旧 `prw-lead` 根可恢复；旧日志只读保留。详见 `docs/MIGRATION-SINGLE-ENTRY.md`。
+- 测试：原 40 测试保持通过；新增 `test/prw-role-schema.test.mjs`、`test/prw-roles.test.mjs`、`test/prw-role-identity.test.mjs`、`test/prw-delegate-policy.test.mjs`、`test/prw-role-assembly.test.mjs`、`test/prw-role-runtime.test.mjs`、`test/prw-delegate-tool.test.mjs`、`test/prw-host-wiring.test.mjs` 与 `test/prw-single-entry-{lifecycle,enforcement,negative,compat,nested-wait}.test.mjs`（后五组在隔离 `DSH_HOME` 启动桌面自带 dsh CLI + 本地 mock LLM 实测生产 bundle；原始证据见任务目录 `runs/qa/**`）。未在真实 profile/Web UI 上切换验证（本任务不修改真实 profile）；侧边栏 6 条路由/自动拉起保留既有测试。

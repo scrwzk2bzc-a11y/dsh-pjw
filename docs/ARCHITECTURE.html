@@ -122,7 +122,7 @@
       <div class="plus">
         <div class="step"><b>Client · client.js</b>会话标题栏「PRW 进度」按钮<br>右侧栏 <code>sidebar.right.pane.tab</code><br>每 5s 刷新；进度条/块/日志/开关/规则输入<br><span class="tiny">dsh.client + slots + theme alias</span></div>
         <div class="arrow">→<small>same-origin fetch<br>sessionId</small></div>
-        <div class="step"><b>Host · index.js</b>5 条 exact route：<br><code>/api/prw-progress/tasks</code><br><code>/task</code> · <code>/log</code> · <code>/free-prw</code> · <code>/review-rules</code><br><span class="tiny">webServer · sessions · workingDirectory</span></div>
+        <div class="step"><b>Host · index.js</b>6 条 exact route：<br><code>/api/prw-progress/tasks</code><br><code>/task</code> · <code>/log</code> · <code>/free-prw</code> · <code>/review-rules</code> · <code>/feedback</code><br><span class="tiny">webServer · sessions · workingDirectory</span></div>
         <div class="arrow">→<small>读写任务目录</small></div>
         <div class="step"><b>数据 · .dsh/tasks/&lt;id&gt;</b><code>status.json</code><br><code>PROJECT-LOG.jsonl</code><br><code>REVIEW-RULES.md</code><br><span class="tiny">文件是唯一事实源；无第二数据库</span></div>
       </div>
@@ -131,7 +131,7 @@
         <div class="box blue"><div class="role">纯逻辑库</div><div class="small"><code>prw-progress</code> / <code>prw-progress-api</code><br><code>prw-review</code> / <code>prw-task-split</code><br><code>prw-free-models</code> / <code>prw-model-capability</code><br><code>prw-auto-resume</code></div></div>
       </div>
       <div class="grid2">
-        <div class="box purple"><div class="role">预设 + 技能（规范层）</div><div class="small"><code>cordis.patch.yml</code>：<code>prw-lead</code> / <code>prw-pm</code> / <code>prw-wh</code> / <code>prw-review</code><br><code>skills/</code>：<code>multiagent-pipeline</code> / <code>prw-decision</code> / <code>review</code>；全局副本在 <code>~/.dsh/skills</code>，全局规则 <code>AGENTS.md</code>。</div></div>
+        <div class="box purple"><div class="role">单 preset + PRW 内部角色 + 技能（规范层）</div><div class="small"><code>cordis.patch.yml</code>：唯一 DSH preset <code>prw-lead</code>（显示名 PRW）；PM/Review/WH 是 PRW 内部角色（<code>lib/prw-roles/*.mjs</code> + <code>lib/prw-role-runtime.mjs</code>），不是 DSH preset<br><code>skills/</code>：<code>multiagent-pipeline</code> / <code>prw-decision</code> / <code>review</code>；全局副本在 <code>~/.dsh/skills</code>，全局规则 <code>AGENTS.md</code>。</div></div>
         <div class="box blue"><div class="role">CLI（离线，无第三方依赖）</div><div class="small"><code>prw-preflight</code> review / task-split / project 校验<br><code>prw-progress</code> show / log / analyze / render<br><code>prw-free-models</code> 目录快照 + <code>--bench</code> → 报告 + 能力账本</div></div>
       </div>
     </section>
@@ -189,7 +189,7 @@
     <section class="section">
       <h2>⑤ 改完怎么验证</h2>
       <div class="grid2">
-        <div class="box blue"><div class="role">代码/逻辑测试</div><div class="small"><code>cd dsh-pjw</code> → <code>node --test test/*.test.mjs</code>（当前 37 项全过）→ <code>node --check index.js client.js</code></div></div>
+        <div class="box blue"><div class="role">代码/逻辑测试</div><div class="small"><code>cd dsh-pjw</code> → <code>node --test test/*.test.mjs</code>（当前 106 项全过：既有 40 + 新单测 53 + 生产 QA 集成 13）→ <code>node --check index.js client.js</code></div></div>
         <div class="box purple"><div class="role">脚本回放</div><div class="small"><code>node bin/prw-free-models.mjs &lt;snapshot-dir&gt; --bench &lt;probe.json&gt;</code><br>核对免费报告、≥100B 证据、五维账本、L2/L3 与 BLOCKED。</div></div>
         <div class="box green"><div class="role">当前 DSH 实机</div><div class="small"><code>plugin_manager set_bundle target=dsh-pjw enabled=true</code> → <code>application: applied</code> → 点标题栏「PRW 进度」→ 右侧栏实际显示/刷新/开关/日志/Review 规则输入。</div></div>
         <div class="box gold"><div class="role">改 profile 后</div><div class="small">先备份 → 改 <code>~/.dsh/profiles/desktop/cordis.patch.yml</code> → Python YAML 解析验证 → <code>set_bundle</code> 重载 → 新/现有会话选择目标模型 smoke。</div></div>
@@ -227,5 +227,6 @@ function saveHtml(){
   setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 </script>
+<section id="single-entry-2026-12-27"><h2>2026-12-27 架构更新：单 preset + PRW 角色运行时（当前实现）</h2><p>唯一全局 DSH preset <code>prw-lead</code>（显示名 PRW）；PM/Review/WH 是 PRW 内部角色表 <code>lib/prw-roles/*</code> + <code>lib/prw-role-runtime.mjs</code>，在 <code>agent/created</code> 用 <code>systemPrompt.section</code> 与 <code>tools.restrict</code> 装配。派发经 <code>prw_delegate</code>（Host 授权→耐久登记 childId→role→DSH <code>startActivation(provider=spawn, delivery=parent, 不传 agentPreset)</code>）。单 preset 继承面为旧四角色工具真并集（含 tool-document/wait_agent）；<code>document_*</code> 是 per-Agent provider，经 <code>providerGated</code> 预置 allow。通知只到在线/ACTIVE/同树且未 closing 的直接父；中间角色须保持 <code>wait_agent</code> 在途（一次返回≠完成，未到齐续等；U9 为脚本化 mock 模型实测，不声明任意模型遵从率或通知必达；未实现持久中继）。掩码只对继承面、非安全沙箱。旧日志记录过 prw-pm/prw-review/prw-wh 的会话不可冷恢复，旧 prw-lead 根可恢复；详见 docs/MIGRATION-SINGLE-ENTRY.md 与 CHANGELOG。</p></section>
 </body>
 </html>

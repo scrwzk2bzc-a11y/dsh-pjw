@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "PRW — 项目推进自动化插件",
-    "description": "PRW 项目推进自动化插件提供四个智能体预设（PRW Lead、PM、WH、Review）与三个技能：圆桌/红蓝规划先行（不套 PRW，红方无新成立异议即冻结 PLAN-FROZEN）；PRW 执行：Lead 顶层，PM 任务拆解、方案&代码，Review 方案&代码审查，WH 通过后执行并反馈给 Lead；300 秒看门狗只报异常；自驱、无人值守续跑、搬家文档（凭据只写位置）、侧边栏进度/日志/反馈、免费模型门禁与五维评分。不含模型/API Key/额度；属提示词级治理，不是安全沙箱。"
+    "description": "PRW 只提供一个用户入口（唯一 DSH 预设 prw-lead，显示名 PRW）；内部角色 PM / Review / WH 及未来角色由 PRW 自有角色表与运行时在 agent/created 装配（职责提示词 + 继承工具掩码），子代理仍是 DSH 托管本地可续子代理，经 prw_delegate（provider=spawn、不传 agentPreset）派发。三个技能保留：圆桌/红蓝规划先行（不套 PRW，红方无新成立异议即冻结 PLAN-FROZEN）；PRW 执行：Lead 顶层，PM 拆解/方案&代码，Review 两门审查，WH 通过后执行并只向 Lead 反馈。通知边界：parent 完成通知仅直接父在线、ACTIVE、同树且未进入 closing 时有投递路径；离线/关闭不保证、不升级、不补发，中间角色须保持 wait_agent 在途等待（一次返回≠完成，未到齐续等；实测为脚本化模型，不等于任意模型遵从率或通知必达）。工具掩码只对继承面、非安全沙箱。300 秒看门狗只报异常；自驱、无人值守续跑、搬家文档、侧边栏进度/日志/反馈、免费模型门禁与五维评分保留。不含模型/API Key/额度。"
   }
 }

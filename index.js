@@ -7,8 +7,22 @@ import fs from "node:fs";
 import path from "node:path";
 import { listTaskProjects, readTaskProject, appendTaskLog, setFreePrw, writeReviewRules, saveFeedback } from "./lib/prw-progress-api.mjs";
 import { isTimeoutFailure, createResumeLimiter, autoResumePrompt } from "./lib/prw-auto-resume.mjs";
+import { createRoleIdentityStore, defaultRoleIdentityFile } from "./lib/prw-role-identity.mjs";
+import { ROLE_TABLE } from "./lib/prw-role-table.mjs";
+import { installRoleRuntime, roleOfAgent } from "./lib/prw-role-runtime.mjs";
+import { installRoleToolkit } from "./lib/prw-delegate-tool.mjs";
 
 export const name = "dsh-pjw";
+// Needed by the preset-scope half (ctx.tools.register, ctx.subagents.startActivation). The host half
+// still reaches webServer/agentPresets optionally through ctx.inject/ctx.get.
+export const inject = ["tools", "subagents"];
+export { installRoleRuntime };
+
+const ROLE_PRESET_TOOLKIT = "preset-toolkit";
+
+function createPrwIdentityStore() {
+  return createRoleIdentityStore({ file: defaultRoleIdentityFile(), validRoles: new Set([...ROLE_TABLE.keys()].filter((id) => id !== "lead")) });
+}
 
 function readPackageVersion(file) {
   try { return JSON.parse(fs.readFileSync(file, "utf8")).version ?? null; } catch { return null; }
@@ -41,8 +55,32 @@ async function readJsonBody(req, maxBytes = 1 << 20) {
   return JSON.parse(Buffer.concat(chunks).toString("utf8"));
 }
 
-export function apply(ctx) {
+export function apply(ctx, config = {}) {
+  // Preset-scope half: the single PRW preset mounts dsh-pjw with config.role=preset-toolkit.
+  // It only registers the inherited `prw_delegate` tool for every Agent of that preset revision.
+  if (config?.role === ROLE_PRESET_TOOLKIT) {
+    try {
+      const toolkit = installRoleToolkit(ctx, { store: createPrwIdentityStore(), roleOf: roleOfAgent, logger: ctx.logger });
+      ctx.effect?.(() => () => { try { toolkit.dispose(); } catch { /* ignore */ } });
+    } catch (error) {
+      try { ctx.logger?.warn?.(`[prw-role] preset toolkit failed: ${error?.message ?? error}`); } catch { /* ignore */ }
+      throw error;
+    }
+    return;
+  }
+  // Host-scope half: existing timeout auto-resume + sidebar API, plus the PRW role runtime that
+  // assembles each PRW Agent from its own durable role identity at agent/created (fail-closed).
   installAutoResume(ctx);
+  const roleRuntime = installRoleRuntime(ctx, {
+    store: createPrwIdentityStore(),
+    faults: Array.isArray(config?.roleFaults) ? config.roleFaults : [],
+    logger: ctx.logger,
+  });
+  ctx.effect?.(() => () => { try { roleRuntime.dispose(); } catch { /* ignore */ } });
+  // Test-only read-only diagnostics (config.roleDebug), like roleFaults; never set by the shipped cordis.patch.yml.
+  if (config?.roleDebug === true) {
+    globalThis.__prwRoleRuntimeDebug = { snapshot: () => roleRuntime.audit.slice(), roleOfAgent };
+  }
   ctx.inject(["webServer"], (hostCtx) => {
     const server = hostCtx.webServer;
     const disposers = [];

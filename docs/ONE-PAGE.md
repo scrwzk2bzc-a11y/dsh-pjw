@@ -65,3 +65,9 @@ PRW
 - 五维权重：`lib/prw-review.mjs`
 - 免费识别/≥100B：`lib/prw-free-models.mjs`；模型评分：`lib/prw-model-capability.mjs`
 - 完整文件树/改哪张表：`ARCHITECTURE.md`
+
+---
+
+## 2026-12-27 单入口更新（当前现状）
+
+一个用户入口 `PRW`（唯一 DSH preset `prw-lead`）；内部 PM/Review/WH 由 PRW 角色表 + 运行时在 `agent/created` 装配（职责段 + 继承工具掩码，首轮前生效、冷恢复重装、失败 fail-closed）。派发只用 `prw_delegate`（Host 授权树 lead→pm、pm→review|wh；预保留 childId 的耐久身份；DSH 托管 spawn 本地可续子代理，不传 agentPreset）。等待：中间角色须在所需结果到齐前保持 `wait_agent` 在途，超时/无关输入返回≠完成须续等；parent 通知只在直接父在线/ACTIVE/同树且未 closing 时送达，离线/释放/closing 不保证、不升级/不补发；脚本化 mock 模型实测 fast/timeout 续等通过，不构成任意模型遵从率或通知必达。掩码仅继承面、非安全沙箱。任何日志记录过 prw-pm/prw-review/prw-wh 的会话不可冷恢复（旧日志只读保留），旧 prw-lead 根可恢复。详见 README 同日章节与 docs/MIGRATION-SINGLE-ENTRY.md。
