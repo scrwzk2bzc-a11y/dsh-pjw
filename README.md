@@ -1,6 +1,6 @@
-# 项目推进自动化插件（PRW / dsh-pjw）
+# PRW 项目推进自动化插件（dsh-pjw）
 
-> 流程名：**PRW**（原 PJW 缩写，已统一改名）；原 **JC** 角色已改名 **Review**。npm 包名、仓库链接暂沿用已发布的 `dsh-pjw`，以避免市场链接断掉。
+> 流程名：**PRW**（Project Review Workflow）；执行层审查角色叫 **Review**。npm 包名 `dsh-pjw` 与仓库 slug `dsh-pjw` 是已发布/已提交市场的稳定技术标识，继续保留以避免安装链接、Issue 和市场收录断掉；面向用户的流程、角色、文档、按钮和 CLI 均用 PRW 命名。
 
 本项目授权 [DSH Plugin](https://dsh-plugin.org/) 收录本仓库，并在该站展示插件信息。
 
@@ -49,7 +49,7 @@ dsh plugin --profile web add dsh-pjw
 桌面版在 **Plugins / 插件市场** 安装；也可 `dsh plugin --profile web add dsh-pjw@latest` 更新已装版本。安装后**重启 DSH**，新建会话选 **PRW Lead**（`prw-lead`）：
 把任务告诉它 → 它先走红蓝规划 → 红方无新异议冻结 → 再进 PRW 执行。
 
-> PRW 是流程名；npm 包 **`dsh-pjw@0.2.1` 已发布且为 `latest`**（2026-12-26）。旧 0.1.0 是旧规则，请用新版。
+> npm 包 **`dsh-pjw@0.2.0` 已发布且为 `latest`**（2026-12-26）。0.1.0 是旧规则，请用 0.2.0；本地 main 的后续改进尚未发布到 npm。
 
 ## 边界
 
@@ -85,6 +85,18 @@ node bin/prw-preflight.mjs task-split templates/task-split.example.json
 - “记一条项目日志”表单（角色、类型、内容、证据）。
 
 Host 侧提供 `/api/prw-progress/tasks`、`/api/prw-progress/task?id=...`、`/api/prw-progress/log`、`/api/prw-progress/free-prw`；Client 侧注册 `sidebar.right.pane.tab` 与 `conversation.session.header.actions`。状态保存到任务目录的 `status.json`，日志写入前经过敏感值脱敏。
+
+## 用户反馈（本机生成 → GitHub Issues）
+
+在「PRW 进度」侧边栏底部展开 **「反馈 / 遇到问题」**：
+
+- 类型：Bug / 功能建议 / 使用问题 / 其他；填写标题、描述、复现步骤、预期结果、可选联系方式。
+- 默认勾选附带：环境信息（插件/DSH 版本、Node、平台、User-Agent）、当前项目进度摘要、最近 20 条项目日志；都可取消勾选。
+- **不附带**完整对话记录、其它任务或凭据原值；生成的 Markdown 会先脱敏。可展开预览。
+- 点「生成反馈包」只保存到本机 `<workspace>/.dsh/feedback/feedback-YYYYMMDD-HHMMSS.md`，并显示「复制完整反馈内容」与「打开 GitHub 新建 Issue」。
+- **不会自动上传或提交**；只有用户点击 GitHub 页面上的提交按钮才会公开。
+
+公开反馈入口：[GitHub Issues](https://github.com/scrwzk2bzc-a11y/dsh-pjw/issues)（已配置 Bug / 功能建议模板）。敏感或安全反馈不要发公开 Issue：只保存本地包并走私密渠道。Host API：`POST /api/prw-progress/feedback`。
 
 ## 项目进度与日志
 
@@ -144,4 +156,4 @@ Host 插件已落代码：监听 `agent/error`，判定 timeout 类错误后等�
 
 ## 许可证
 
-MIT，见 [LICENSE](LICENSE)（版权署名保留历史归属 `James and PJW contributors`）。
+MIT，见 [LICENSE](LICENSE)（版权署名 `James and PRW contributors`）。

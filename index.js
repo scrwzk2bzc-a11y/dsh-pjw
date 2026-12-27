@@ -3,10 +3,18 @@
  * - presets / skills are declared in cordis.patch.yml
  * - this Host half serves the read/log API for the live right-sidebar progress view
  */
-import { listTaskProjects, readTaskProject, appendTaskLog, setFreePrw, writeReviewRules } from "./lib/prw-progress-api.mjs";
+import fs from "node:fs";
+import path from "node:path";
+import { listTaskProjects, readTaskProject, appendTaskLog, setFreePrw, writeReviewRules, saveFeedback } from "./lib/prw-progress-api.mjs";
 import { isTimeoutFailure, createResumeLimiter, autoResumePrompt } from "./lib/prw-auto-resume.mjs";
 
 export const name = "dsh-pjw";
+
+function readPackageVersion(file) {
+  try { return JSON.parse(fs.readFileSync(file, "utf8")).version ?? null; } catch { return null; }
+}
+const PLUGIN_VERSION = readPackageVersion(new URL("./package.json", import.meta.url));
+const DSH_VERSION = process.env.DSH_INSTALL_DIR ? readPackageVersion(path.join(process.env.DSH_INSTALL_DIR, "package.json")) : null;
 
 function sendJson(res, status, payload) {
   res.writeHead(status, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" });
@@ -89,6 +97,23 @@ export function apply(ctx) {
     route("/api/prw-progress/review-rules", "POST", async (body) => ({
       ok: true, reviewRules: writeReviewRules(workspaceDirFor(String(body.sessionId ?? "")), String(body.id ?? ""), body.rules),
     }));
+    route("/api/prw-progress/feedback", "POST", async (body) => {
+      const workspace = workspaceDirFor(String(body.sessionId ?? ""));
+      return saveFeedback(workspace, body, {
+        pluginVersion: PLUGIN_VERSION,
+        environment: {
+          pluginVersion: PLUGIN_VERSION,
+          dshVersion: DSH_VERSION,
+          node: process.versions.node,
+          electron: process.versions.electron ?? null,
+          platform: process.platform,
+          arch: process.arch,
+          profile: process.env.DSH_PROFILE ?? null,
+          clientUserAgent: typeof body.client?.userAgent === "string" ? body.client.userAgent.slice(0, 500) : null,
+          clientLanguage: typeof body.client?.language === "string" ? body.client.language.slice(0, 100) : null,
+        },
+      });
+    });
 
     hostCtx.effect(() => () => {
       for (const dispose of disposers) { try { dispose(); } catch { /* ignore */ } }

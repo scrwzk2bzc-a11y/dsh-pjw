@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **User feedback module**: sidebar「反馈 / 遇到问题」collects type/title/description/steps/expected/contact with opt-in environment, current project summary and last 20 project logs. `POST /api/prw-progress/feedback` saves a redacted Markdown bundle to `<workspace>/.dsh/feedback/feedback-YYYYMMDD-HHMMSS.md`, returns copyable content and a prefilled GitHub new-issue URL; it never auto-submits. Added `.github/ISSUE_TEMPLATE/bug_report.yml` + `feature_request.yml`, `lib/prw-feedback.mjs`, 3 tests. Sensitive feedback stays local/private; public destination is `https://github.com/scrwzk2bzc-a11y/dsh-pjw/issues`.
+- **PRW naming cleanup**: active docs/messages/presets use PRW and Review (removed old workflow/role alias mentions); LICENSE copyright now `James and PRW contributors`; internal sidebar body key changed to `prw:progress`. The npm package name and repository slug remain `dsh-pjw` as stable published identifiers to avoid breaking install links, repository URLs and the marketplace submission.
 - **Auto-resume on run failure**: `request timed out` / this-round failure is not a hard stop; Lead/watchdog immediately retries and resumes the interrupted step, without waiting for the user to click 继续 or for the next 300s heartbeat. Host plugin now listens for `agent/error`, and for timeout-class failures waits for `agent.whenIdle()` then calls `agent.followup()` with a `[PRW 自动拉起]` continuation message; capped at 3 resumes per agent per 10 minutes. Unit tests cover detection/limit/trigger; a live timeout event has not been induced in this session. Record `issue` + `decision`; only repeated unrecoverable failure becomes BLOCKED.
 - **Accurate free-model identification + ≥100B gate**: `lib/prw-free-models.mjs` and `bin/prw-free-models.mjs` scan OpenRouter, Vercel AI Gateway and OpenCode Go snapshots; free only when both text input and output prices are exactly 0; only general chat/tool-capable models; total parameters ≥100B with catalog/HF parameter evidence; unknown size/size below 100B/aliases are excluded. Static eligible still needs a live smoke test; 429/404/privacy-blocked candidates are never auto-selected. 2026-12-26 live test: 3 passed (`intellect-4:free` 284.33B, `nemotron-3.5-super-vl:free` 124.45B, Vercel `reflection/beam-contributor` 501.27B), 3 blocked. Old SubQ `-free` routing is stale and must not be treated as currently free.
 - Desktop profile: added Vercel `reflection/beam-contributor` model/provider + allowedModels; removed unknown-size Iceman, stale SubQ `-free`, and <100B Lightning free entries from allowedModels (backup: `cordis.patch.yml.bak-20261226-before-prw-allowed-models`). 
@@ -20,7 +22,7 @@
 
 ## 0.2.0 — 2026-12-26
 
-- Renamed workflow **PJW → PRW**, role **JC → Review**; preset ids `prw-lead`, `prw-pm`, `prw-wh`, `prw-review`; `prw-decision` skill.
+- Workflow named **PRW** (Project Review Workflow), review role **Review**; preset ids `prw-lead`, `prw-pm`, `prw-wh`, `prw-review`; `prw-decision` skill.
 - Fixed entry: **red-blue planning (not PRW)** until Red has no new valid objection → `PLAN-FROZEN.md` → PRW execution; PRW no longer reopens the plan gate.
 - Consolidated six skills into three: `multiagent-pipeline`, `prw-decision`, `review` (old four review skills and historical notes removed from the plugin package; only kept in a local task archive outside the package).
 - Added default 5-minute watchdog, unattended `RUNBOOK.md`/auto-resume, `RESUME.md`, workspace-first unblocking, `HANDOFF.md` requirements including credentials/login pointers only (never secret values), L0 safety-boundary investigation and `SAFE-SCOPE`.
@@ -62,4 +64,4 @@
 - **Free-PRW switch wording**: checked means 免费优先 (prefer current free, verified models); unchecked means 默认模型 (DSH/user default). Turn it off when actual execution is paid/mixed/default; only reopen after switching to verified free models.
 
 ## 0.1.0 — 2026-12-25
-- Initial public release (old PJW rules, 6 skills).
+- Initial public release (legacy rules, 6 skills).

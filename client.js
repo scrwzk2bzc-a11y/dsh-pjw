@@ -51,6 +51,16 @@ window.__ModuleLoader__.load({
         if (!r.ok || j.ok === false) throw new Error(j.error || `HTTP ${r.status}`);
         return j;
       },
+      async saveFeedback(payload) {
+        const r = await fetch('/api/prw-progress/feedback', {
+          method: 'POST', credentials: 'same-origin',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok || j.ok === false) throw new Error(j.error || `HTTP ${r.status}`);
+        return j;
+      },
     };
 
     const COL = {
@@ -79,6 +89,7 @@ window.__ModuleLoader__.load({
       const [rulesText, setRulesText] = useState('');
       const [rulesFor, setRulesFor] = useState('');
       const [rulesSaved, setRulesSaved] = useState(false);
+      const [fb, setFb] = useState({ type: 'bug', title: '', description: '', steps: '', expected: '', contact: '', includeEnv: true, includeLogs: true, includeStatus: true, result: null, copied: false });
 
       const loadTasks = useCallback(async () => {
         try {
@@ -136,6 +147,28 @@ window.__ModuleLoader__.load({
         try { await api.saveReviewRules(selected, sid, rulesText); setRulesSaved(true); await loadSelected(selected); }
         catch (e) { setError(String(e.message || e)); }
         finally { setSaving(false); }
+      }
+
+      async function submitFeedback(ev) {
+        ev.preventDefault();
+        if (!fb.title.trim() || !fb.description.trim()) { setError('反馈标题和描述必填'); return; }
+        setSaving(true); setError('');
+        try {
+          const res = await api.saveFeedback({
+            sessionId: sid, projectId: selected || '', type: fb.type, title: fb.title, description: fb.description,
+            steps: fb.steps, expected: fb.expected, contact: fb.contact,
+            includeEnv: fb.includeEnv, includeLogs: fb.includeLogs, includeStatus: fb.includeStatus,
+            client: { userAgent: navigator.userAgent, language: navigator.language },
+          });
+          setFb(prev => ({ ...prev, result: res, copied: false }));
+        } catch (e) { setError(String(e.message || e)); }
+        finally { setSaving(false); }
+      }
+
+      async function copyFeedback() {
+        if (!fb.result?.markdown) return;
+        try { await navigator.clipboard.writeText(fb.result.markdown); setFb(prev => ({ ...prev, copied: true })); }
+        catch (e) { setError('复制失败；请在预览中手动选择复制。'); }
       }
 
       const s = data?.status;
@@ -225,7 +258,43 @@ window.__ModuleLoader__.load({
               ))
             ) : h('div', { style: { color: COL.muted, fontSize: '12px', marginTop: '4px' } }, '暂无日志')
           )
-        ) : null
+        ) : null,
+        h('details', { style: boxStyle },
+          h('summary', { style: { cursor: 'pointer', fontWeight: 600 } }, '反馈 / 遇到问题（本机生成，不自动上传）'),
+          h('div', { style: { marginTop: '8px' } },
+            h('div', { style: { display: 'flex', gap: '5px', flexWrap: 'wrap', marginBottom: '5px' } },
+              h('select', { value: fb.type, onChange: e => setFb({ ...fb, type: e.target.value }), 'aria-label': '反馈类型', style: { ...inputStyle, flex: '0 1 115px' } },
+                [['bug', 'Bug / 故障'], ['feature', '功能建议'], ['usage', '使用问题'], ['other', '其他']].map(x => h('option', { key: x[0], value: x[0] }, x[1]))
+              ),
+              h('input', { value: fb.title, onChange: e => setFb({ ...fb, title: e.target.value }), placeholder: '一句话标题', 'aria-label': '反馈标题', required: true, style: { ...inputStyle, flex: '1 1 180px' } })
+            ),
+            h('textarea', { value: fb.description, onChange: e => setFb({ ...fb, description: e.target.value }), rows: 3, placeholder: '发生了什么？', 'aria-label': '反馈描述', required: true, style: { ...inputStyle, minHeight: '64px', resize: 'vertical', fontFamily: 'inherit', lineHeight: 1.45, marginBottom: '5px' } }),
+            h('textarea', { value: fb.steps, onChange: e => setFb({ ...fb, steps: e.target.value }), rows: 2, placeholder: '复现步骤（可选）', 'aria-label': '复现步骤', style: { ...inputStyle, minHeight: '44px', resize: 'vertical', fontFamily: 'inherit', lineHeight: 1.45, marginBottom: '5px' } }),
+            h('div', { style: { display: 'flex', gap: '5px', flexWrap: 'wrap', marginBottom: '5px' } },
+              h('input', { value: fb.expected, onChange: e => setFb({ ...fb, expected: e.target.value }), placeholder: '预期结果（可选）', 'aria-label': '预期结果', style: { ...inputStyle, flex: '1 1 150px' } }),
+              h('input', { value: fb.contact, onChange: e => setFb({ ...fb, contact: e.target.value }), placeholder: '联系方式（可选）', 'aria-label': '联系方式', style: { ...inputStyle, flex: '1 1 150px' } })
+            ),
+            h('div', { style: { display: 'flex', gap: '10px', flexWrap: 'wrap', fontSize: '11.5px', color: COL.muted, marginBottom: '6px' } },
+              h('label', { style: { display: 'flex', alignItems: 'center', gap: '3px', cursor: 'pointer' } }, h('input', { type: 'checkbox', checked: fb.includeEnv, onChange: e => setFb({ ...fb, includeEnv: e.target.checked }) }), '环境信息'),
+              h('label', { style: { display: 'flex', alignItems: 'center', gap: '3px', cursor: 'pointer' } }, h('input', { type: 'checkbox', checked: fb.includeLogs, onChange: e => setFb({ ...fb, includeLogs: e.target.checked }) }), '最近项目日志（20条，脱敏）'),
+              h('label', { style: { display: 'flex', alignItems: 'center', gap: '3px', cursor: 'pointer' } }, h('input', { type: 'checkbox', checked: fb.includeStatus, onChange: e => setFb({ ...fb, includeStatus: e.target.checked }) }), '项目进度摘要')
+            ),
+            h('button', { type: 'button', disabled: saving, style: smallBtn, onClick: submitFeedback }, saving ? '生成中…' : '生成反馈包（不自动上传）'),
+            h('div', { style: { color: COL.muted, fontSize: '11px', marginTop: '4px' } }, '先在本机保存并预览；只有你点「打开 GitHub 新建 Issue」并在 GitHub 页面点提交，内容才会公开。请不要提交密钥、密码或敏感项目信息。'),
+            fb.result ? h('div', { style: { marginTop: '8px', borderTop: '1px solid ' + COL.border, paddingTop: '6px' } },
+              h('div', { style: { color: COL.success, fontSize: '12px', wordBreak: 'break-word' } }, '已保存到 ', h('code', null, fb.result.file)),
+              h('div', { style: { display: 'flex', gap: '6px', flexWrap: 'wrap', margin: '5px 0' } },
+                h('button', { type: 'button', style: smallBtn, onClick: copyFeedback }, fb.copied ? '已复制' : '复制完整反馈内容'),
+                h('a', { href: fb.result.issueUrl, target: '_blank', rel: 'noopener noreferrer', style: { ...smallBtn, textDecoration: 'none', display: 'inline-block' } }, '打开 GitHub 新建 Issue')
+              ),
+              h('div', { style: { color: COL.muted, fontSize: '11px' } }, 'GitHub URL 可能只携带截断后的正文；完整内容请用「复制完整反馈内容」后粘贴到 Issue。'),
+              h('details', { style: { marginTop: '4px' } },
+                h('summary', { style: { cursor: 'pointer', fontSize: '12px' } }, '预览反馈包'),
+                h('textarea', { readOnly: true, value: fb.result.markdown, rows: 14, 'aria-label': '反馈包预览', style: { ...inputStyle, fontFamily: 'ui-monospace,Consolas,monospace', fontSize: '11px', minHeight: '180px', marginTop: '4px' } })
+              )
+            ) : null
+          )
+        )
       );
     }
 
@@ -241,12 +310,12 @@ window.__ModuleLoader__.load({
           }, 'PRW 进度');
         }
         ctx.effect(() => ctx.sidebarRightTabs.register({
-          id: 'dsh-pjw:progress',
+          id: 'prw:progress',
           kind: 'prw-progress',
           title: () => 'PRW 进度',
         }));
         ctx.slots.inject('sidebar.right.pane.tab', () => ctx.slots.register({
-          name: 'sidebar.right.pane.tab', key: 'dsh-pjw:progress',
+          name: 'sidebar.right.pane.tab', key: 'prw:progress',
         }, ProgressPanel));
         ctx.slots.inject('conversation.session.header.actions', () => ctx.slots.register({
           name: 'conversation.session.header.actions', id: 'prw-progress-open', order: 50, label: 'PRW 进度',

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Project Delivery Automation",
+    "title": "PRW — Project Review Workflow",
     "description": "Project Review Workflow (PRW) for DeepSeek Harness: four agent presets (PRW Lead, PM, WH, Review) and three skills. Roundtable/red-blue planning comes first (not PRW) until Red has no new valid objection, then PLAN-FROZEN starts PRW execution: Lead on top; PM breaks down tasks and writes plan & code; Review reviews plan and code; WH executes after approval and feeds back to Lead; a 300-second watchdog reports only anomalies. Self-driving, unattended RUNBOOK/HANDOFF, credentials by location only. Models/API keys/quotas are not included; prompt-level governance, not a security sandbox."
   }
 }

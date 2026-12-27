@@ -111,16 +111,17 @@ flowchart LR
 
 - 由 `package.json` 的 `dsh.client` 加载（`platform: web`, `immediately: true`）；模块 id `dsh-pjw`。
 - 注册点：
-  - `ctx.sidebarRightTabs.register({ id: 'dsh-pjw:progress', kind: 'prw-progress', title: () => 'PRW 进度' })`
-  - `ctx.slots.register` on `sidebar.right.pane.tab` key `dsh-pjw:progress` → `ProgressPanel`
+  - `ctx.sidebarRightTabs.register({ id: 'prw:progress', kind: 'prw-progress', title: () => 'PRW 进度' })`
+  - `ctx.slots.register` on `sidebar.right.pane.tab` key `prw:progress` → `ProgressPanel`
   - `ctx.slots.register` on `conversation.session.header.actions` id `prw-progress-open` → 标题栏 **PRW 进度** 按钮
 - `ProgressPanel` 每 5 秒 fetch 当前会话 `GET /api/prw-progress/tasks` 和 `task?id=...`；服务端用 `sessionId` 解析当前会话工作目录。
 - 面板内容：项目下拉、总进度条、当前/下一步/阻塞、任务块表、项目日志、**记一条项目日志**、**免费 PRW 开关**（勾选=**免费优先**；未勾选=**默认模型**）、**自定义 Review 规则** textarea（保存到 `REVIEW-RULES.md`）。
 - 使用 `--dsw-alias-*` 主题变量，不另外 iframe/独立站。
+- 底部折叠的 **「反馈 / 遇到问题」**：类型、标题、描述、复现/预期/可选联系方式 + 勾选是否附带环境/项目摘要/最近 20 条日志；生成只写本地，提供「复制完整反馈内容」「打开 GitHub 新建 Issue」「预览反馈包」。
 
 ### 2.2 Host 半（`index.js`）
 
-- `ctx.inject(['webServer'], ...)` 注册 5 条 exact route（不处理别的路径）：
+- `ctx.inject(['webServer'], ...)` 注册 6 条 exact route（不处理别的路径）：
 
 | Method | Path | 作用 | 数据落点 |
 |---|---|---|---|
@@ -129,6 +130,7 @@ flowchart LR
 | POST | `/api/prw-progress/log` | 追加日志（自动脱敏） | `PROJECT-LOG.jsonl` |
 | POST | `/api/prw-progress/free-prw` | 写 `freePrw: true/false` 并更新 `updated` | `status.json` |
 | POST | `/api/prw-progress/review-rules` | 写项目自定义 Review 规则 | `REVIEW-RULES.md` |
+| POST | `/api/prw-progress/feedback` | 组装并脱敏反馈包，保存到本机；返回 GitHub 新建 Issue URL（不自动提交） | `.dsh/feedback/feedback-*.md` |
 
 - 同源检查；只允许合法 task id（不允许 `..`、路径分隔）；错误 NodeError → 400 JSON。
 - `workspaceDirFor(sessionId)`：用 `sessions.get(id)` + `workingDirectory.get(session)` 取该会话真实工作目录；无会话时退回 `defaultDirectory`。
@@ -146,6 +148,7 @@ flowchart LR
 | `lib/prw-free-models.mjs` | 免费候选识别 | 读 catalog 快照；OpenRouter/Vercel/OpenCode=价格字段；NVIDIA=Free Endpoint 列表；`selectLargeFreeModels` 总参数≥100B + 工具可用 |
 | `lib/prw-model-capability.mjs` | 模型能力账本 | 复用 `prw-review`；`deriveModelScores`, `scoreProbeResults`, `buildCapabilityLedger`；4 题探针锚定，BLOCKED 不评分 |
 | `lib/prw-auto-resume.mjs` | 超时自动拉起辅助 | `isTimeoutFailure`, `createResumeLimiter`, `autoResumePrompt` |
+| `lib/prw-feedback.mjs` | 用户反馈包 | `validateFeedbackInput`, `buildFeedbackReport`, `buildGitHubIssueUrl`, `truncateForIssue`；只生成 / 保存，不自动提交；反馈类型 bug/feature/usage/other；默认附带环境、当前项目摘要、最近20条日志，均可取消；自动脱敏；GitHub URL 只带截断正文，完整内容在本机文件并可复制 |
 
 ### 2.4 CLI
 
@@ -179,7 +182,12 @@ bin/prw-free-models.mjs   <snapshot-dir> [--bench <probe.json>] [--ledger <out.j
                  status.json         进度、freePrw、blockers、blocks
                  PROJECT-LOG.jsonl   append-only，appendTaskLog 自动脱敏
                  REVIEW-RULES.md     项目自定义 Review 规则（只能加严）
-            └─ 返回 {status, log, reviewRules}
+  └─ 返回 {status, log, reviewRules}
+
+反馈生成（不自动外发）
+  ProgressPanel 反馈表单 → POST /api/prw-progress/feedback
+       → <workspace>/.dsh/feedback/feedback-YYYYMMDD-HHMMSS.md
+       → 返回 file + markdown + GitHub new-issue URL（用户自行复制/提交）
 
 离线检测/评分（不联网）
   catalog-*.json + parameter-evidence.json + nvidia-free-endpoints.json
@@ -254,7 +262,8 @@ dsh-pjw/
 │  ├─ prw-task-split.mjs
 │  ├─ prw-free-models.mjs
 │  ├─ prw-model-capability.mjs
-│  └─ prw-auto-resume.mjs
+│  ├─ prw-auto-resume.mjs
+│  └─ prw-feedback.mjs
 ├─ bin/
 │  ├─ prw-preflight.mjs
 │  ├─ prw-progress.mjs
@@ -274,7 +283,8 @@ dsh-pjw/
    ├─ prw-progress-api.test.mjs
    ├─ prw-free-models.test.mjs
    ├─ prw-model-capability.test.mjs
-   └─ prw-auto-resume.test.mjs
+   ├─ prw-auto-resume.test.mjs
+   └─ prw-feedback.test.mjs
 ```
 
 **桌面 profile 侧（不属于 repo，修改前先备份）**
@@ -294,6 +304,7 @@ dsh-pjw/
 | 模型评分锚定 / 题量 / BLOCKED 阈值 | `lib/prw-model-capability.mjs` + 测试 | 改后同步 README/技能；试测脚本输出也要匹配 task 名 |
 | 免费判定（价格字段、Free Endpoint、≥100B） | `lib/prw-free-models.mjs` + `bin/prw-free-models.mjs` + 技能 | NVIDIA 不能把“可下载”当免费；跟 build.nvidia 列表比对 |
 | 自动拉起条件/次数/文案 | `lib/prw-auto-resume.mjs`（纯逻辑）+ `index.js`（事件挂接） | 当前 3 次/10 分钟/agent；非 timeout 不触发 |
+| 用户反馈表单 / 收集字段 / GitHub 预填 | `client.js` + `lib/prw-feedback.mjs` + `index.js` + `test/prw-feedback.test.mjs` | 只保存本地，不自动上传；默认日志 20 条、环境/项目摘要可取消勾选；整包脱敏；GitHub URL 只带截断正文，完整内容复制到 Issue |
 | 进度字段、日志格式、HTML 快照 | `lib/prw-progress.mjs` + `templates/status.example.json` | `status.freePrw` 是布尔；日志 append-only |
 | 侧边栏 UI / 文案 / 刷新间隔 | `client.js` | 用 `--dsw-alias-*` 主题；注册 slots 后需重载插件/刷新页 |
 | Host API 路由 / 权限 | `index.js` | 只注册 exact route；task id 校验；同源检查 |
@@ -305,7 +316,7 @@ dsh-pjw/
 
 ```sh
 cd dsh-pjw
-node --test test/*.test.mjs                # 当前 37 tests
+node --test test/*.test.mjs                # 当前 40 tests
 node --check index.js && node --check client.js
 node bin/prw-free-models.mjs <snapshot-dir> --bench <probe.json>
 node bin/prw-progress.mjs show <task-dir>
