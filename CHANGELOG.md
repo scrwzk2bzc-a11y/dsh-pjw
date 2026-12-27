@@ -10,6 +10,8 @@
 
 - **Five-dimension model scoring embedded in the detector**: new `lib/prw-model-capability.mjs` reuses `lib/prw-review.mjs` weights and `evaluateReview`; `bin/prw-free-models.mjs --bench <probe.json>` now emits `model-capability-ledger.json` with raw five-dim scores, weighted totals, L2/L3 reference flags and explicit BLOCKED entries for every static ≥100B candidate without a current successful probe. The provisional 4-task probe anchors (reasoning/JSON/tool/latency) are documented in README. 2026-12-27 pilot: 4 scored (97, 96, 95.5, 76.75), 8 BLOCKED; 37 tests pass.
 
+- **Architecture docs + editable diagram**: added `docs/ARCHITECTURE.md` (editable text/Mermaid: two temporary lines, client/Host/pure-lib layers, data sources, free-model gate + five-dim scoring, file tree, change guide, verification) and `docs/ARCHITECTURE.html` (self-contained dark diagram with contenteditable text and export-modified-HTML). README links both.
+
 ## 0.2.1 — 2026-12-26
 
 - Documentation-only republish: corrected the release-status notice now that the PRW release is on npm, and included the custom Review rules / free-first switch docs.

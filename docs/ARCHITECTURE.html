@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRW 插件架构｜可编辑</title>
+<style>
+  :root{
+    --bg:#080d1b; --panel:#121a31; --panel2:#172342; --text:#edf2ff; --muted:#9fb0d0;
+    --line:#3e5685; --blue:#7dd3fc; --bluebg:#102a43; --red:#fda4af; --redbg:#3b1c27;
+    --gold:#fde68a; --goldbg:#3b321a; --green:#86efac; --greenbg:#15331f;
+    --purple:#d8b4fe; --purplebg:#2d1e40;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(160deg,#080d1b,#0d1730 55%,#11172b);color:var(--text);
+    font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;line-height:1.55}
+  .wrap{max-width:1420px;margin:0 auto;padding:26px 24px 60px}
+  header{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px;justify-content:space-between;margin-bottom:18px}
+  h1{font-size:30px;margin:0;letter-spacing:.5px}
+  .sub{color:var(--muted);font-size:14px;margin-top:4px}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap}
+  button{background:#1c2b4e;color:var(--text);border:1px solid #496193;border-radius:8px;padding:7px 12px;
+    font:inherit;font-size:13px;cursor:pointer}
+  button:hover{background:#263b69}
+  button.primary{background:#14536b;border-color:#2a91b6}
+  #board{padding:2px}
+  h2{font-size:20px;margin:0 0 10px;color:#fff}
+  h3{font-size:15px;margin:0 0 4px}
+  .small{font-size:12.5px;color:var(--muted)}
+  .tiny{font-size:11.5px;color:var(--muted)}
+  .section{background:rgba(17,27,52,.88);border:1px solid #2c3e66;border-radius:16px;padding:18px 18px 16px;margin-bottom:12px;position:relative}
+  .section.roundtable{border-color:#355f80;background:linear-gradient(135deg,#102a43cc,#14223dcc)}
+  .section.prwline{border-color:#594a7d;background:linear-gradient(135deg,#171c36cc,#1c1c3fcc)}
+  .section.model{border-color:#75612c;background:linear-gradient(135deg,#2a2518cc,#1a2133cc)}
+  .badge{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;margin-left:8px;vertical-align:2px}
+  .badge.blue{background:#153b50;color:var(--blue);border:1px solid #2c6b8b}
+  .badge.purple{background:#2d1e40;color:var(--purple);border:1px solid #604583}
+  .badge.gold{background:#3b321a;color:var(--gold);border:1px solid #75612c}
+  .badge.green{background:#15331f;color:var(--green);border:1px solid #356b4a}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin:10px 0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .box{border:1px solid var(--line);border-radius:12px;padding:10px 13px;background:var(--panel2);min-width:120px}
+  .box.blue{border-color:#2b6d8b;background:var(--bluebg)}
+  .box.red{border-color:#7d384a;background:var(--redbg)}
+  .box.gold{border-color:#75612c;background:var(--goldbg)}
+  .box.green{border-color:#356b4a;background:var(--greenbg)}
+  .box.purple{border-color:#604583;background:var(--purplebg)}
+  .box.lead{flex:1 1 100%;border-color:#8c772f;background:linear-gradient(90deg,#3b321a,#2a2a3d)}
+  .box.freeze{flex:1 1 100%;border-color:#b49a42;background:#332c17;text-align:center}
+  .box .role{font-weight:700;font-size:14px}
+  .arrow{align-self:center;color:var(--muted);font-size:21px;white-space:nowrap;padding:0 2px}
+  .arrow small{display:block;font-size:10.5px;text-align:center;max-width:140px;line-height:1.25;white-space:normal}
+  .flowline{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+  .flowline > .box{flex:1 1 130px}
+  .down{text-align:center;color:var(--muted);font-size:13px;margin:3px 0 12px}
+  .down b{display:block;font-size:22px;line-height:1}
+  .execlabel{color:var(--muted);font-size:12.5px;margin:11px 0 4px;letter-spacing:.2px}
+  .note{font-size:12.5px;color:#c6d4ee;margin:7px 0 0}
+  .monitor{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border:1px dashed #9a7b37;border-radius:12px;background:#241f15;padding:11px 13px;margin-top:12px}
+  .monitor .clock{font-size:21px;font-weight:700;color:var(--gold);min-width:96px}
+  .monitor .branch{color:#e8d9aa}
+  .pill{display:inline-block;border:1px solid #4e648d;border-radius:99px;padding:1px 8px;margin:2px 3px;font-size:11.5px;color:#c8d7f2;background:#172240}
+  .legend{color:var(--muted);font-size:12px;margin:10px 0 0}
+  .kbd,code{font-family:ui-monospace,Consolas,monospace;font-size:12px;background:#0b1222;border:1px solid #34496f;border-radius:5px;padding:1px 5px;color:#d7e3ff}
+  .filegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+  .file{background:#0d162b;border:1px solid #2a3d60;border-radius:9px;padding:8px 10px;font-size:12px}
+  .file b{font-family:ui-monospace,Consolas,monospace;color:#c7d8ff;font-size:12px}
+  .scores{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .score{background:#0e1a30;border:1px solid #3d5076;border-radius:9px;padding:7px 10px;font-size:12px}
+  .score b{font-size:18px;color:var(--green)}
+  .step{flex:1 1 140px;text-align:center;padding:10px 9px;border:1px solid #405574;border-radius:10px;background:#101a30;font-size:12px}
+  .step b{display:block;color:#fff;font-size:13px;margin-bottom:2px}
+  .plus{display:flex;gap:0;align-items:center;flex-wrap:wrap}
+  .plus .step{flex:1 1 125px}
+  .plus .arrow{font-size:18px;padding:0 3px}
+  .warn{color:var(--gold)}
+  .muted{color:var(--muted)}
+  @media (max-width:900px){.wrap{padding:16px 12px 40px}h1{font-size:24px}.grid2,.grid3,.filegrid{grid-template-columns:1fr}.arrow{display:none}.flowline > .box{flex-basis:100%}}
+  @media print{body{background:#fff;color:#111}.section{background:#fff;border-color:#999;break-inside:avoid}button{display:none}.sub,.small,.tiny,.legend,.note{color:#444}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>PRW 插件架构</h1>
+      <div class="sub">2026-12-27 · 两条临时线 + DSH 插件支撑 · 文字/Mermaid 源：docs/ARCHITECTURE.md</div>
+    </div>
+    <div class="toolbar">
+      <button id="editBtn" class="primary" onclick="toggleEdit()">✏️ 开启编辑</button>
+      <button onclick="saveHtml()">⬇️ 导出修改后的 HTML</button>
+    </div>
+  </header>
+
+  <main id="board" contenteditable="false" spellcheck="false">
+
+    <section class="section roundtable">
+      <h2>① 运行层 · 两条临时线 <span class="badge blue">用完即散</span><span class="badge purple">Lead 总控</span></h2>
+      <div class="grid2">
+        <div class="box blue">
+          <div class="role">圆桌线 · 规划</div>
+          <div class="small">Lead 主持 → 蓝方方向/可行方案 ⇄ 红方有证据异议；<b>任务划分席</b>同时给任务树/并行优先。<br>循环到红方无新成立异议 → <b>PLAN-FROZEN.md</b> + TASK-SPLIT → 蓝红立即解散。</div>
+          <div class="tiny" style="margin-top:5px">只审方向和可行性；不套 PRW。</div>
+        </div>
+        <div class="box purple">
+          <div class="role">PRW 线 · 执行</div>
+          <div class="small"><b>Lead 顶层</b>：目标、顶层规划、防漂移、全过程监控、最终验收。<br>执行层：<b>PM</b>（拆解/方案/代码）→ <b>Review 方案门</b> → PM 实现 → <b>Review 产物门</b> → <b>WH</b> 执行。<br>WH 真实反馈<b>只报 Lead</b>，Lead 决策后发 PM 细化。</div>
+          <div class="tiny" style="margin-top:5px">Review 两门都以 PLAN-FROZEN 为方向源；普通问题不重开圆桌。</div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="step">⏱ <b>300s 看门狗</b>空转 / 停转 / 漂移 / 免费名单；异常才报 Lead，正常静默</div>
+        <div class="step">⚡ <b>自动拉起</b>request timeout / 本轮失败：立即恢复，不等用户点“继续”；最多 3 次/10分钟/agent</div>
+        <div class="step">🛑 <b>硬停才找用户</b>外部登录/2FA、付费未授权、凭据交接、越权/不可逆、改目标/验收</div>
+      </div>
+      <div class="note">唯一跨线交接：<code>PLAN-FROZEN.md</code>（+ 冻结的 TASK-SPLIT）；圆桌和 PRW 各自用完即散，不跨线保留角色/上下文。</div>
+    </section>
+
+    <section class="section prwline">
+      <h2>② 插件层 · 浏览器 → Host → 纯逻辑库 → 文件 <span class="badge purple">DSH bundle</span></h2>
+      <div class="plus">
+        <div class="step"><b>Client · client.js</b>会话标题栏「PRW 进度」按钮<br>右侧栏 <code>sidebar.right.pane.tab</code><br>每 5s 刷新；进度条/块/日志/开关/规则输入<br><span class="tiny">dsh.client + slots + theme alias</span></div>
+        <div class="arrow">→<small>same-origin fetch<br>sessionId</small></div>
+        <div class="step"><b>Host · index.js</b>5 条 exact route：<br><code>/api/prw-progress/tasks</code><br><code>/task</code> · <code>/log</code> · <code>/free-prw</code> · <code>/review-rules</code><br><span class="tiny">webServer · sessions · workingDirectory</span></div>
+        <div class="arrow">→<small>读写任务目录</small></div>
+        <div class="step"><b>数据 · .dsh/tasks/&lt;id&gt;</b><code>status.json</code><br><code>PROJECT-LOG.jsonl</code><br><code>REVIEW-RULES.md</code><br><span class="tiny">文件是唯一事实源；无第二数据库</span></div>
+      </div>
+      <div class="row">
+        <div class="box gold"><div class="role">Host 自动拉起</div><div class="small">监听 <code>agent/error</code> → <b>仅 timeout 类</b> → <code>agent.whenIdle()</code> → <code>agent.followup()</code> 注入 <code>[PRW 自动拉起]</code>；<code>source: prw-auto-resume</code>。</div></div>
+        <div class="box blue"><div class="role">纯逻辑库</div><div class="small"><code>prw-progress</code> / <code>prw-progress-api</code><br><code>prw-review</code> / <code>prw-task-split</code><br><code>prw-free-models</code> / <code>prw-model-capability</code><br><code>prw-auto-resume</code></div></div>
+      </div>
+      <div class="grid2">
+        <div class="box purple"><div class="role">预设 + 技能（规范层）</div><div class="small"><code>cordis.patch.yml</code>：<code>prw-lead</code> / <code>prw-pm</code> / <code>prw-wh</code> / <code>prw-review</code><br><code>skills/</code>：<code>multiagent-pipeline</code> / <code>prw-decision</code> / <code>review</code>；全局副本在 <code>~/.dsh/skills</code>，全局规则 <code>AGENTS.md</code>。</div></div>
+        <div class="box blue"><div class="role">CLI（离线，无第三方依赖）</div><div class="small"><code>prw-preflight</code> review / task-split / project 校验<br><code>prw-progress</code> show / log / analyze / render<br><code>prw-free-models</code> 目录快照 + <code>--bench</code> → 报告 + 能力账本</div></div>
+      </div>
+    </section>
+
+    <section class="section model">
+      <h2>③ 免费模型门禁 + 五维评分 <span class="badge gold">固化在脚本</span><span class="badge green">≥100B</span></h2>
+      <div class="plus">
+        <div class="step"><b>1 · 目录快照</b>OpenRouter / Vercel AI Gateway<br>OpenCode Go / NVIDIA <code>/v1/models</code><br>+ NVIDIA build.nvidia.com <b>Free Endpoint</b> 列表</div>
+        <div class="arrow">→</div>
+        <div class="step"><b>2 · 免费判定</b>价格字段 input=0 且 output=0；NVIDIA 用 <b>Free Endpoint</b> 徽章（不是 Downloadable）<br><span class="tiny">名字带 free ≠ 证据</span></div>
+        <div class="arrow">→</div>
+        <div class="step"><b>3 · 门槛</b>通用文字聊天 + 工具可用；<b>总参数 ≥100B</b>；HF/目录参数证据；别名/未知不选</div>
+        <div class="arrow">→</div>
+        <div class="step"><b>4 · 试测</b>静态合格只是候选；当前 smoke/4题探针通过才评分/可用<br><span class="tiny">429/404/400隐私/超时 → BLOCKED</span></div>
+      </div>
+      <div class="row">
+        <div class="box gold"><div class="role">五维评分（prw-review.mjs 为唯一权重源）</div><div class="small">方向正确性 30 · 可行性 30 · 工程可控性 15 · 风险与成本 10 · 交付完整性 15 ｜ 加权 = Σ(分×权重%) ｜ L2≥85 / L3≥90 参考线 ｜ 方向或可行&lt;75 不过</div></div>
+        <div class="box green"><div class="role">模型账本（prw-model-capability.mjs）</div><div class="small">方向=50+25×推理正确；可行=50+25×JSON/工具通过；工程=100−耗时/失败惩罚；风险默认70（明确训练条款60）；交付=严格格式完成×25。<br><b>成功任务&lt;3 或没当前探针 → BLOCKED 不评分。</b></div></div>
+      </div>
+      <div class="flowline" style="margin-top:8px">
+        <div class="box"><div class="role">free-models-report.json</div><div class="small">free candidates / eligibleLargeFree / 参数证据</div></div>
+        <div class="arrow">+</div>
+        <div class="box"><div class="role">model-capability-bench.json</div><div class="small">4 题 × 每模型的原始回答、耗时、错误</div></div>
+        <div class="arrow">→</div>
+        <div class="box"><div class="role">model-capability-ledger.json</div><div class="small">scored（五维/加权/L2 L3）+ blocked</div></div>
+        <div class="arrow">→</div>
+        <div class="box green"><div class="role">Lead 选择</div><div class="small">当前免费 + ≥100B + smoke/probe 通过 + allowedModels + 真实角色试用 → MODEL-SELECTION.md</div></div>
+      </div>
+      <div class="note"><b>freePrw 开关：</b>勾选 → <b>免费优先</b>（先扫并用当前免费、已验证可用模型）；未勾选 → <b>默认模型</b>（DSH/用户默认）。实际运行不是免费 PRW 时必须关；确认切回免费模型后再开。UI、API、规则三处一致。</div>
+      <div class="note"><b>初评，不是正式 Review PASS：</b>分数只来自 4 题小样本；BLOCKED 候选不计分；正式派发前按真实角色/任务类型复评。</div>
+    </section>
+
+    <section class="section">
+      <h2>④ 事实源与可改文件 <span class="badge blue">文件即事实源</span></h2>
+      <div class="filegrid">
+        <div class="file"><b>.dsh/tasks/&lt;id&gt;/status.json</b><br>进度/阶段/当前/下一步/任务块/blockers/freePrw/updated</div>
+        <div class="file"><b>PROJECT-LOG.jsonl</b><br>append-only：ts + actor + type + message + evidence；自动脱敏</div>
+        <div class="file"><b>REVIEW-RULES.md</b><br>项目自定义 Review 规则；只能加严，低于 PLAN-FROZEN/验收/手册/安全</div>
+        <div class="file"><b>PLAN-FROZEN.md</b><br>圆桌冻结案；PRW 唯一方向源；+ TASK-SPLIT</div>
+        <div class="file"><b>free-models-report.json</b><br>免费候选/≥100B/参数证据/证据 URL</div>
+        <div class="file"><b>model-capability-ledger.json</b><br>五维原始分、加权、L2/L3 参考、BLOCKED</div>
+        <div class="file"><b>allowedModels（desktop profile）</b><br>provider models + allowedModels 允许子代理调用<br><span class="tiny">改前备份；验证 YAML；重载 bundle</span></div>
+        <div class="file"><b>lib/</b><br>progress / progress-api / review / task-split / free-models / model-capability / auto-resume</div>
+        <div class="file"><b>bin/</b><br>prw-preflight / prw-progress / prw-free-models</div>
+      </div>
+      <div class="note" style="margin-top:12px"><b>改哪里：</b>五维权重/及格线 → <code>lib/prw-review.mjs</code>；模型评分锚定/门槛 → <code>lib/prw-model-capability.mjs</code>；免费判定/≥100B → <code>lib/prw-free-models.mjs</code>；自动拉起条件/次数 → <code>lib/prw-auto-resume.mjs</code> + <code>index.js</code>；UI → <code>client.js</code>；API → <code>index.js</code>；预设 → <code>cordis.patch.yml</code> + skills；允许模型 → 桌面 profile 的 provider models / allowedModels。</div>
+      <div class="scores">
+        <div class="score">当前初评：<b>97.0</b> OpenRouter Nemotron Super VL</div>
+        <div class="score"><b>96.0</b> Vercel Beam（训练风险 60）</div>
+        <div class="score"><b>95.5</b> NVIDIA Nemotron Super VL</div>
+        <div class="score" style="border-color:#7d384a"><b style="color:#fda4af">76.75</b> NVIDIA GLM-5.3-Flash（慢/工具超时）</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>⑤ 改完怎么验证</h2>
+      <div class="grid2">
+        <div class="box blue"><div class="role">代码/逻辑测试</div><div class="small"><code>cd dsh-pjw</code> → <code>node --test test/*.test.mjs</code>（当前 37 项全过）→ <code>node --check index.js client.js</code></div></div>
+        <div class="box purple"><div class="role">脚本回放</div><div class="small"><code>node bin/prw-free-models.mjs &lt;snapshot-dir&gt; --bench &lt;probe.json&gt;</code><br>核对免费报告、≥100B 证据、五维账本、L2/L3 与 BLOCKED。</div></div>
+        <div class="box green"><div class="role">当前 DSH 实机</div><div class="small"><code>plugin_manager set_bundle target=dsh-pjw enabled=true</code> → <code>application: applied</code> → 点标题栏「PRW 进度」→ 右侧栏实际显示/刷新/开关/日志/Review 规则输入。</div></div>
+        <div class="box gold"><div class="role">改 profile 后</div><div class="small">先备份 → 改 <code>~/.dsh/profiles/desktop/cordis.patch.yml</code> → Python YAML 解析验证 → <code>set_bundle</code> 重载 → 新/现有会话选择目标模型 smoke。</div></div>
+      </div>
+      <div class="legend">可编辑版：点右上角「✏️ 开启编辑」直接改任何框内文字/箭头/文件条，再点「⬇️ 导出修改后的 HTML」保存修改版。<br>纯文字 + Mermaid 源：<code>dsh-pjw/docs/ARCHITECTURE.md</code>；文件树/修改表/走查要点都在里面。</div>
+    </section>
+  </main>
+</div>
+
+<script>
+let editing=false;
+function toggleEdit(){
+  editing=!editing;
+  const b=document.getElementById('board');
+  b.contentEditable=editing?'true':'false';
+  b.style.outline=editing?'2px dashed #86efac':'none';
+  b.style.outlineOffset='6px';
+  const btn=document.getElementById('editBtn');
+  btn.textContent=editing?'✅ 完成编辑（仍锁定）':'✏️ 开启编辑';
+  btn.className=editing?'':'primary';
+  if(editing) b.focus();
+}
+function saveHtml(){
+  const b=document.getElementById('board');
+  const was=b.contentEditable;
+  b.contentEditable='false';
+  b.style.outline='none';
+  const html='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+  b.contentEditable=was;
+  const blob=new Blob([html],{type:'text/html;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='PRW-插件架构-修改版.html';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+</script>
+</body>
+</html>
