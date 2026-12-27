@@ -105,10 +105,22 @@ node bin/prw-progress.mjs render <task-dir>   # 生成可读的 PROGRESS.html
 - 静态通过只是候选，派发前必须对候选实测；`429`、`404`、`400`（隐私开关拒绝）等都记 `blocked`，不能自动选。
 
 ```sh
-node bin/prw-free-models.mjs <snapshot-dir>
+node bin/prw-free-models.mjs <snapshot-dir> [--bench <probe.json>] [--ledger <ledger.json>]
 # snapshot-dir 内含 catalog-openrouter.json / catalog-vercel-ai-gateway.json / catalog-opencode-go.json / catalog-nvidia.json
 # 以及可选的 parameter-evidence.json、nvidia-free-endpoints.json（Free Endpoint 列表）；输出 free-models-report.json
+# 若目录有 model-capability-bench.json 或传 --bench，还会输出 model-capability-ledger.json
 ```
+
+**评分已固化进检测脚本**：`lib/prw-model-capability.mjs` 复用 `lib/prw-review.mjs` 的五维权重与 `evaluateReview`，不再另抄一套权重。四题探针的锚定：
+
+- 方向 = 50 + 25×正确推理题数（2 题）；
+- 可行性 = 50 + 25×通过 JSON 格式与工具调用题数（2 题）；
+- 工程 = 100 − 耗时惩罚（成功任务中位 >5s−10、>30s−10、>90s−15）− 每次失败/超时 25（下限 0）；
+- 风险成本 = 默认 70（隐私/保留条款未全核实）；有明确 contributor 训练条款的 Vercel Beam = 60；可由 `riskCostOverrides` 覆盖；
+- 交付 = 完全按要求格式完成的任务数 ×25（4 题）；
+- 总分 = Σ(分×权重%)，同时给出 L2≥85 / L3≥90、方向/可行性≥75 的参考判定。成功任务少于 3 个的模型写 `BLOCKED` 不评分；静态 ≥100B 但没进探针的候选也列入 `blocked`。
+
+这是初评/能力账本，不是 PRW Review 的 PASS 结论；使用前仍需真实角色试用复评。
 
 2026-12-26 自测（这些快照）：静态 ≥100B 候选 12 个（原 6 + NVIDIA 6）；真实 smoke 返回 `PRW_FREE_OK` 的有 5 个：
 OpenRouter `prime-intellect/intellect-4:free`（284.33B）、OpenRouter `nvidia/nemotron-3.5-super-vl:free`（124.45B）、

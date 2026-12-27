@@ -110,6 +110,8 @@ description: "PRW v0.8 自驱精简流程：固定先红蓝规划（不走 PRW�
 - **必须自行烟测**：静态筛选只是候选。派发前对候选发最小 smoke（例如要求只回一个约定 token），确认 HTTP 200 且实际响应正确、工具能力满足；`429`、`404`、`400`（如隐私开关拒绝）等记 `blocked`，不能自动选。新候选重新烟测；只有“当前免费 + 总参数 ≥100B + 当前烟测通过 + 当前 profile 的 allowedModels 允许”才可自动接单。看门狗继续按当前目录和 smoke 状态复核。
 - **留证**：每次保存原始目录快照/哈希、免费价格证据（NVIDIA 保存 Free Endpoint 列表/链接）、参数证据（含来源）、烟测时间与结果、blocked 原因。`bin/prw-free-models.mjs` 输出静态报告；烟测结果单独落盘，不能用旧名单充作已验证。
 
+- **评分规则固化**：`lib/prw-model-capability.mjs` 复用 `lib/prw-review.mjs` 的五维权重和 `evaluateReview`；`node bin/prw-free-models.mjs <snapshot-dir> --bench <probe.json>` 生成 `model-capability-ledger.json`，含五维原始分、加权总分、L2≥85 / L3≥90 参考标记和 blocked 列表。当前四题探针锚定：方向=50+25×正确推理题数；可行=50+25×JSON/工具调用通过数；工程=100−耗时惩罚（中位>5s−10、>30s−10、>90s−15）−每次失败/超时25（下限0）；风险成本默认70、明确 contributor 训练条款60；交付=严格格式完成任务数×25。成功任务<3或无当前探针则 BLOCKED 不评分；这只是初评能力账本，不是 PRW Review PASS，真实角色仍需试用复评。
+
 ### 付费模型介入与退出（2026-12-26 用户定）
 
 - **介入点（任一，且用户已授权相应付费档/预算；没有授权就是硬停找用户）**：

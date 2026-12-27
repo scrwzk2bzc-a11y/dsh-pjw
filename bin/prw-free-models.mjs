@@ -4,8 +4,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import { extractFreeCandidates, selectLargeFreeModels, FREE_PROVIDERS, MIN_FREE_PARAMS_B } from "../lib/prw-free-models.mjs";
+import { buildCapabilityLedger } from "../lib/prw-model-capability.mjs";
 
-const usage = "Usage: node bin/prw-free-models.mjs <snapshot-dir> [--out <report.json>]\nSnapshot dir needs catalog-openrouter.json, catalog-vercel-ai-gateway.json, catalog-opencode-go.json, catalog-nvidia.json (at least one), optional parameter-evidence.json and nvidia-free-endpoints.json (the explicit Free Endpoint listing from build.nvidia.com).";
+const usage = "Usage: node bin/prw-free-models.mjs <snapshot-dir> [--out <report.json>] [--bench <probe.json>] [--ledger <ledger.json>]\nSnapshot dir needs catalog-openrouter.json, catalog-vercel-ai-gateway.json, catalog-opencode-go.json, catalog-nvidia.json (at least one), optional parameter-evidence.json and nvidia-free-endpoints.json (the explicit Free Endpoint listing from build.nvidia.com).\nIf model-capability-bench.json (or --bench <file>) exists, the script also builds the Review-five-dimension provisional model-capability ledger (scores or BLOCKED).";
 const [dirArg, ...rest] = process.argv.slice(2);
 if (!dirArg || dirArg === "-h" || dirArg === "--help") { console.log(usage); process.exit(dirArg ? 0 : 2); }
 const dir = path.resolve(dirArg);
@@ -42,4 +43,20 @@ try {
   console.log(`free candidates=${candidates.length} eligible>=100B=${eligible.length}`);
   for (const c of eligible) console.log(`  ${c.provider}/${c.id} — ${c.parametersB}B (${c.parametersSource})`);
   console.log(`report=${out}`);
+  const benchIdx = rest.indexOf("--bench");
+  const benchPath = benchIdx >= 0 ? path.resolve(rest[benchIdx + 1]) : path.join(dir, "model-capability-bench.json");
+  if (fs.existsSync(benchPath)) {
+    const probe = JSON.parse(fs.readFileSync(benchPath, "utf8"));
+    const reasonsPath = path.join(dir, "model-capability-blocked-reasons.json");
+    const blockedReasons = fs.existsSync(reasonsPath) ? JSON.parse(fs.readFileSync(reasonsPath, "utf8")) : {};
+    const ledger = buildCapabilityLedger({ probe, scan: report, riskCostOverrides: probe.riskCostOverrides ?? {}, blockedReasons: { ...blockedReasons, ...(probe.blockedReasons ?? {}) } });
+    const ledgerIdx = rest.indexOf("--ledger");
+    const ledgerOut = ledgerIdx >= 0 ? path.resolve(rest[ledgerIdx + 1]) : path.join(dir, "model-capability-ledger.json");
+    fs.writeFileSync(ledgerOut, JSON.stringify(ledger, null, 2) + "\n", "utf8");
+    console.log(`capability ledger: scored=${ledger.scored.length} blocked=${ledger.blocked.length}`);
+    for (const x of [...ledger.scored].sort((a, b) => b.weighted - a.weighted)) console.log(`  ${x.weighted.toFixed(2)}  ${x.provider}/${x.model}  L2=${x.L2.pass ? "pass" : "fail"}`);
+    console.log(`ledger=${ledgerOut}`);
+  } else {
+    console.log("capability ledger: not generated (no model-capability-bench.json / --bench file)");
+  }
 } catch (e) { console.error(`prw-free-models error: ${e instanceof Error ? e.message : String(e)}`); process.exit(1); }
